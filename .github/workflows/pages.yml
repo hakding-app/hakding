@@ -1,0 +1,67 @@
+# 학딩 사이트 빌드·배포 (설계: 블로그운영\설계\B1-02_블로그_설계서.md 7장)
+# - main에 올라오면: 빌드 → GitHub Pages 배포
+# - PR이면: 빌드·검사만 (배포 안 함) — 머리말 오류가 있으면 여기서 실패
+# - 매일 06:00(KST): 재빌드 → 날짜가 된 예약 글 공개
+# 전제: Settings → Pages → Source = "GitHub Actions"
+
+name: 사이트 빌드·배포
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 21 * * *"   # UTC 21:00 = KST 06:00
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 패키지 설치
+        run: pip install -r requirements.txt
+
+      - name: 블로그 빌드 (머리말 검사 포함)
+        run: python scripts/build_blog.py
+
+      - name: 결과 점검 (앱·도메인·네이버 확인 태그가 그대로인지)
+        run: |
+          test -f _site/index.html
+          test -f _site/CNAME && grep -qx "hakding.com" _site/CNAME
+          grep -q 'naver-site-verification' _site/index.html
+          test -f _site/blog/index.html
+          test -f _site/sitemap.xml
+          test ! -e _site/content && test ! -e _site/scripts && test ! -e _site/blog/templates
+          echo "OK"
+
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
