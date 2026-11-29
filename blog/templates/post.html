@@ -3,6 +3,7 @@
 {% block title %}{{ post.title }} | {{ site.name }}{% endblock %}
 {% block description %}{{ post.description }}{% endblock %}
 {% block og_type %}article{% endblock %}
+{% block admin_edit %}<a class="primary" href="/admin/#/collections/posts/entries/{{ post.file }}">이 글 편집</a>{% endblock %}
 {% block og_image %}{{ post.thumb }}{% endblock %}
 {% block head %}
 <meta property="article:published_time" content="{{ post.date }}">

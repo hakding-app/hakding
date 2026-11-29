@@ -215,7 +215,7 @@ def load_post(path, meta, body, cats, site, today, slugs):
         "thumb_alt": meta.get("thumbnail_alt") or f"{cat['name']} 카테고리 기본 이미지",
         "has_thumb": bool(thumb_file), "series": series, "home": home,
         "redirect_from": meta.get("redirect_from") or [], "url": f"/posts/{slug}/",
-        "preview_url": f"/_preview/{slug}/",
+        "preview_url": f"/_preview/{slug}/", "file": path.stem,
         "html": html, "toc": toc, "minutes": minutes, "draft": not live,
         "status_label": "" if live else ("초안" if meta["status"] == "draft" else f"예약 {date:%m.%d}"),
     }

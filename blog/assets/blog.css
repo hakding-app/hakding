@@ -15,6 +15,11 @@ a{color:inherit;text-decoration:none}
 img{max-width:100%;height:auto}
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
 .label{font:600 11px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.admin-bar{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;gap:4px;padding:6px;background:var(--ink);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:13px}
+.admin-bar[hidden]{display:none}
+.admin-bar a{color:#fff;padding:7px 11px;border-radius:9px;white-space:nowrap}
+.admin-bar a:hover{background:rgba(255,255,255,.12)}
+.admin-bar a.primary{background:var(--pt);font-weight:700}
 .preview-bar{background:#fff7d6;color:#6b5600;font-size:13px;text-align:center;padding:6px 12px}
 .draft-tag{display:inline-block;font:700 11px/1.5 var(--sans);color:#6b5600;background:#fff2b3;padding:1px 7px;border-radius:6px;vertical-align:1px;margin-left:6px}
 

@@ -26,5 +26,13 @@
 {% include "partials/nav.html" %}
 {% block main %}{% endblock %}
 {% include "partials/footer.html" %}
+{# 관리자 버튼 — 이 브라우저로 /admin 에 로그인한 적이 있을 때만 보임(로그인 정보는 읽지 않고 있는지만 확인) #}
+<nav class="admin-bar" id="admin-bar" aria-label="관리자 메뉴" hidden>
+  {% block admin_edit %}{% endblock %}
+  <a href="/admin/#/collections/posts/new">글쓰기</a>
+  <a href="/_preview/">초안 목록</a>
+  <a href="/admin/">관리자</a>
+</nav>
+<script>try{if(localStorage.getItem("sveltia-cms.user"))document.getElementById("admin-bar").hidden=false}catch(e){}</script>
 </body>
 </html>
