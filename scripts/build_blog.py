@@ -105,6 +105,9 @@ def body_to_html(md_text, path, site):
                 f'<a href="{c["url"]}">{c["button"]}</a></div>')
     md_text = CTA_RE.sub(cta, md_text)
 
+    # 편집기(Sveltia CMS)는 CommonMark 기준이라 한글 앞뒤 굵게(**'학딩'**에)를 \*\* 로, 물결(~)을 \~ 로 바꿔 저장 → 되돌림
+    md_text = md_text.replace(r"\*\*", "**").replace(r"\~", "~")
+
     # 그림 파일 이름만 쓰면 /blog/images/ 로
     md_text = re.sub(r"(!\[[^\]]*\]\()(?!https?://|/)([^)\s]+)", r"\1/blog/images/\2", md_text)
 
