@@ -1,0 +1,15 @@
+{# [교체 영역] 블로그 전용 메뉴 + 학딩 앱 열기 — 이 파일만 고치면 모든 블로그 페이지에 반영된다 #}
+<header class="site-nav">
+  <div class="wrap">
+    <a class="brand" href="/blog/" aria-label="학딩 블로그 홈"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0F5E5E"/><path d="M12 45c8 0 10-11 20-11s12 11 20 11" stroke="#F2B544" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="12" cy="45" r="4" fill="#fff"/><path d="M32 13l12 6-12 6-12-6z" fill="#fff"/><path d="M25 22v5c4 2.5 10 2.5 14 0v-5" stroke="#fff" stroke-width="3" fill="none"/></svg>학딩 <small>블로그</small></a>
+    <nav aria-label="블로그 메뉴">
+      <ul>
+        <li><a href="/blog/"{% if nav_active == 'all' %} aria-current="page"{% endif %}>전체 글</a></li>
+        {% for c in cats %}
+        <li><a href="{{ c.url }}"{% if nav_active == c.key %} aria-current="page"{% endif %}>{{ c.short }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <a class="app-link" href="/">학딩 앱 열기 →</a>
+  </div>
+</header>

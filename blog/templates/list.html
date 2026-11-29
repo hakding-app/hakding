@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import item, chips, pager %}
+{% block title %}{{ cat.name }}{% if page_no > 1 %} · {{ page_no }}쪽{% endif %} | {{ site.name }}{% endblock %}
+{% block description %}{{ cat.name }} — {{ cat.description }}{% endblock %}
+{% block og_image %}{{ cat.image }}{% endblock %}
+{% block main %}
+<main class="wrap">
+  <header class="list-head">
+    <span class="label">{{ cat.key }}</span>
+    <h1>{{ cat.name }}{% if page_no > 1 %} <small>{{ page_no }}쪽</small>{% endif %}</h1>
+    <p>{{ cat.description }}</p>
+  </header>
+  {{ chips(cat.key) }}
+  <section aria-label="{{ cat.name }} 글 목록">
+    {% if items %}
+    <div class="list">{% for p in items %}{{ item(p) }}{% endfor %}</div>
+    {% else %}
+    <p class="empty">이 카테고리의 첫 글을 준비하고 있어요.</p>
+    {% endif %}
+    {{ pager(page_no, page_total, base) }}
+  </section>
+</main>
+{% endblock %}

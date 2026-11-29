@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} | 학딩{% endblock %}
+{% block description %}{{ page.description }}{% endblock %}
+{% block main %}
+<main class="wrap">
+  <article class="article page">
+    <header>
+      {% if page.draft %}<span class="draft-tag">초안</span>{% endif %}
+      <h1>{{ page.title }}</h1>
+      {% if page.updated %}<div class="meta"><span>최종 수정 <time datetime="{{ page.updated }}">{{ page.updated|ymd }}</time></span></div>{% endif %}
+    </header>
+    <div class="body">{{ page.html|safe }}</div>
+  </article>
+</main>
+{% endblock %}
