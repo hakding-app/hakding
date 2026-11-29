@@ -36,8 +36,15 @@ errors, warnings = [], []
 _sink = None  # 글 하나를 처리하는 동안 문제를 모아 두는 곳 (초안이면 경고로 돌린다)
 
 
+_soft = None  # 초안이면 미리보기는 만들고 경고만 할 가벼운 문제 (예: 사진 설명)
+
+
 def err(msg):
     (errors if _sink is None else _sink).append(msg)
+
+
+def soft(msg):
+    (errors if _soft is None else _soft).append(msg)
 
 
 # ---------- 읽기 ----------
@@ -106,8 +113,8 @@ def body_to_html(md_text, path, site):
 
     def figure(m):
         alt, src, cap = m.group(1), m.group(2), m.group(3)
-        if not alt:
-            err(f"{path.name}: 그림 {src} 의 대체텍스트(alt)가 비었습니다")
+        if not alt or re.search(r"\.(png|jpe?g|webp|gif)$", alt, re.I):
+            soft(f"{path.name}: 그림 {src} 의 사진 설명(alt)을 내용이 드러나게 써 주세요 (지금: '{alt}')")
         cap_html = f"<figcaption>{cap}</figcaption>" if cap else ""
         return f'<figure class="fig"><img src="{src}" alt="{alt}" loading="lazy">{cap_html}</figure>'
     html = IMG_P_RE.sub(figure, html)
@@ -143,17 +150,19 @@ def load_categories():
 def load_posts(cats, site, today):
     """모든 글을 읽는다. 공개 글의 문제는 빌드 실패, 초안의 문제는 경고만 하고 그 초안을 건너뛴다
     (쓰다 만 초안 하나 때문에 다른 글 배포가 막히지 않게)."""
-    global _sink
+    global _sink, _soft
     posts, slugs = [], {}
     for path in sorted((CONTENT / "posts").glob("*.md")):
         meta, body = read_front(path)
         if meta is None:
             continue
-        _sink = []
+        _sink, _soft = [], []
         post = load_post(path, meta, body, cats, site, today, slugs)
-        problems, _sink = _sink, None
+        problems, light = _sink, _soft
+        _sink = _soft = None
+        published = meta.get("status") == "published"
+        (errors if published else warnings).extend(problems + light)
         if problems:
-            (errors if meta.get("status") == "published" else warnings).extend(problems)
             continue
         if post:
             posts.append(post)
@@ -267,7 +276,8 @@ def main():
     all_posts = load_posts(cats, site, today)
     pages = load_pages(a.preview)
     if warnings:
-        print("초안 경고 — 이 초안들은 고칠 때까지 미리보기에서도 빠집니다:", *[f"  - {w}" for w in warnings], sep="\n")
+        print("초안 경고 — 공개 전에 고쳐 주세요 (필수 항목 문제가 있는 초안은 미리보기에서도 빠집니다):",
+              *[f"  - {w}" for w in warnings], sep="\n")
     if errors:
         print("빌드 실패 — 아래를 고쳐 주세요:", *[f"  - {e}" for e in errors], sep="\n")
         sys.exit(1)
