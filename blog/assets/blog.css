@@ -108,7 +108,7 @@ a.card:hover h2,a.card:hover h3{color:var(--pt)}
 .toc.card{padding:22px 24px}
 .toc ol{list-style:none;margin:14px 0 0;padding:0;font-size:14px;counter-reset:t}
 .toc li a{display:flex;gap:10px;padding:6px 0;color:var(--soft);line-height:1.5}
-.toc li a::before{counter-increment:t;content:counter(t,decimal-leading-zero);font:12px/1.75 var(--mono);color:var(--mute)}
+.toc li a::before{counter-increment:t;content:counter(t,decimal-leading-zero);font:12px/1.75 var(--mono);color:var(--mute);flex:none}
 .toc li a:hover{color:var(--ink)}
 .toc-inline{display:none}
 .related{padding:16px 0 56px;border-top:1px solid var(--line);margin-top:24px}
