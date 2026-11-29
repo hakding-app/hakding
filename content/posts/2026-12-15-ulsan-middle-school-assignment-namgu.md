@@ -1,8 +1,8 @@
 ---
 title: 울산 중학교 배정 남구 ① 고비는 내년 초5, 바뀐 배정 방식과 학교군별 3년 흐름·아파트별 거리 (옥동·야음, 삼산, 무거)
 slug: ulsan-middle-school-assignment-namgu
-status: draft
-date: 2026-12-15
+status: published
+date: 2026-11-29
 updated: ''
 category: middle-school
 home: none
