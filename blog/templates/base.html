@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site.name }}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ site.home_desc }}{% endblock %}">
+<link rel="canonical" href="{{ site.url }}{{ path }}">
+{% if preview %}<meta name="robots" content="noindex">{% endif %}
+<meta property="og:site_name" content="{{ site.name }}">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="{{ site.url }}{{ path }}">
+<meta property="og:type" content="{% block og_type %}website{% endblock %}">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{{ self.description() }}">
+<meta property="og:image" content="{{ site.url }}{% block og_image %}{{ cats[0].image }}{% endblock %}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="{{ site.name }}" href="/feed.xml">
+<link rel="icon" href="/hakding-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/blog/assets/blog.css?v={{ css_ver }}">
+{% if ads_on %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.ads.client }}" crossorigin="anonymous"></script>{% endif %}
+{% block head %}{% endblock %}
+</head>
+<body>
+{% if preview %}<div class="preview-bar">내 PC 미리보기 — 초안·예약 글과 광고 자리가 함께 보입니다 (실제 사이트에는 공개 글만)</div>{% endif %}
+{% include "partials/nav.html" %}
+{% block main %}{% endblock %}
+{% include "partials/footer.html" %}
+</body>
+</html>

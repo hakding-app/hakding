@@ -1,0 +1,26 @@
+# 학딩 블로그 설정 — 이 파일만 고치면 모든 페이지에 반영됩니다.
+name: 학딩 블로그
+url: https://hakding.com
+author: 관리자
+
+# 블로그 홈 첫 카드
+home_title: 울산 학부모가 직접 정리한<br>교육 정보 노트
+home_desc: 중학교 배정부터 고교 내신, 학원 고르기까지. 공개 자료를 표와 지도로 풀어 씁니다.
+featured: ""              # 첫 카드에 걸 글의 slug. 비우면 가장 최근 글
+featured_label: 이번 주 글
+
+# 애드센스 — 승인 전에는 enabled: false (광고 코드가 전혀 나가지 않음)
+ads:
+  enabled: false
+  client: ""              # 승인 후 ca-pub-…
+  slots:
+    mid: ""               # 본문 중간
+    end: ""               # 글 끝
+
+# 본문에서 {{ cta diag }} 로 넣는 학딩 연결 카드
+cta:
+  diag:
+    title: 우리 아파트는 어느 학교군일까?
+    text: 아파트만 고르면 학교군과 자리 상황을 바로 보여드려요.
+    url: /#/diag
+    button: 내 자리 진단기 →

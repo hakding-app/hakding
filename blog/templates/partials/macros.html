@@ -1,0 +1,30 @@
+{% macro item(p) %}
+<article class="item">
+  <a href="{{ p.url }}" tabindex="-1"><img class="thumb{% if not p.has_thumb %} default{% endif %}" src="{{ p.thumb }}" alt="{{ p.thumb_alt }}" loading="lazy" width="92" height="92"></a>
+  <div>
+    <span class="cat">{{ p.cat.name }}</span>{% if p.status_label %} <span class="draft-tag">{{ p.status_label }}</span>{% endif %}
+    <h3><a href="{{ p.url }}">{{ p.title }}</a></h3>
+    <p>{{ p.description }}</p>
+    <div class="meta"><time datetime="{{ p.date }}">{{ p.date|ymd }}</time><span>{{ p.minutes }}분</span></div>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro chips(active) %}
+<ul class="chips" aria-label="카테고리">
+  <li><a href="/blog/"{% if active == 'all' %} aria-current="page"{% endif %}>전체 <b>{{ cats|sum(attribute='count') }}</b></a></li>
+  {% for c in cats %}
+  <li><a href="{{ c.url }}"{% if active == c.key %} aria-current="page"{% endif %}>{{ c.name }} <b>{{ c.count }}</b></a></li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro pager(page_no, page_total, base) %}
+{% if page_total > 1 %}
+<nav class="pager" aria-label="쪽 넘김">
+  {% if page_no > 1 %}<a href="{{ base if page_no == 2 else base ~ 'page/' ~ (page_no - 1) ~ '/' }}">← 이전</a>{% endif %}
+  <span>{{ page_no }} / {{ page_total }}</span>
+  {% if page_no < page_total %}<a href="{{ base }}page/{{ page_no + 1 }}/">다음 →</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

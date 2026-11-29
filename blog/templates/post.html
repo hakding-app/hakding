@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} | {{ site.name }}{% endblock %}
+{% block description %}{{ post.description }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{{ post.thumb }}{% endblock %}
+{% block head %}
+<meta property="article:published_time" content="{{ post.date }}">
+{% if post.updated %}<meta property="article:modified_time" content="{{ post.updated }}">{% endif %}
+<script type="application/ld+json">{{ jsonld }}</script>
+{% endblock %}
+{% block main %}
+<main class="wrap">
+  <div class="post">
+    <article class="article">
+      <header>
+        <div class="crumb">
+          <a href="{{ post.cat.url }}">{{ post.cat.name }}</a>
+          {% if post.series %}<span class="label">{{ post.series.name }} {{ post.series.order }}/{{ post.series.total }}</span>{% endif %}
+          {% if post.status_label %}<span class="draft-tag">{{ post.status_label }}</span>{% endif %}
+        </div>
+        <h1>{{ post.title }}</h1>
+        <p class="dek">{{ post.description }}</p>
+        <div class="meta">
+          <span>{{ site.author }}</span>
+          <time datetime="{{ post.date }}">{{ post.date|ymd }}</time>
+          {% if post.updated %}<span>수정 <time datetime="{{ post.updated }}">{{ post.updated|ymd }}</time></span>{% endif %}
+          <span>읽는 시간 {{ post.minutes }}분</span>
+        </div>
+      </header>
+      {% if post.toc|length > 1 %}
+      <nav class="toc toc-inline" aria-label="목차"><span class="label">목차</span><ol>{% for t in post.toc %}<li><a href="#{{ t.id }}">{{ t.title }}</a></li>{% endfor %}</ol></nav>
+      {% endif %}
+      <div class="body">{{ body }}</div>
+      {% if post.tags %}<div class="tags">{% for t in post.tags %}<span>#{{ t }}</span>{% endfor %}</div>{% endif %}
+      {% with slot = 'end' %}{% include "partials/ad.html" %}{% endwith %}
+    </article>
+    {% if post.toc|length > 1 %}
+    <aside class="aside">
+      <nav class="card toc" aria-label="목차 (고정)"><span class="label">목차</span><ol>{% for t in post.toc %}<li><a href="#{{ t.id }}">{{ t.title }}</a></li>{% endfor %}</ol></nav>
+    </aside>
+    {% endif %}
+  </div>
+
+  {% if related %}
+  <section class="related" aria-labelledby="rel-h">
+    <div class="sec-h"><h2 id="rel-h">함께 읽으면 좋은 글</h2></div>
+    <div class="rel">
+      {% for r in related %}
+      <a class="card" href="{{ r.url }}">
+        <span class="cat">{{ r.cat.name }}</span>
+        <h3>{{ r.title }}</h3>
+        <p>{{ r.description }}</p>
+        <span class="art"><img src="{{ r.thumb }}" alt="{{ r.thumb_alt }}" loading="lazy" width="240" height="126"></span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

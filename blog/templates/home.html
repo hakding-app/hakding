@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import item, chips, pager %}
+{% block title %}{{ site.name }}{% if page_no > 1 %} · {{ page_no }}쪽{% endif %} | 울산 학부모 교육 정보{% endblock %}
+{% block main %}
+<main class="wrap">
+  {% if page_no == 1 %}
+  <section class="bento" aria-label="블로그 소개와 카테고리">
+    <div class="card feature">
+      <span class="label">Hakding Blog · Ulsan</span>
+      <h1>{{ site.home_title|safe }}</h1>
+      <p>{{ site.home_desc }}</p>
+      {% if featured %}<a class="go" href="{{ featured.url }}">{{ site.featured_label }}: {{ featured.title }} →</a>{% endif %}
+    </div>
+    {% for c in cats %}
+    <a class="card cat-card" href="{{ c.url }}">
+      <span class="n">{{ c.count }}편</span>
+      <h2>{{ c.name }}</h2>
+      <p>{{ c.description }}</p>
+      <span class="art"><img src="{{ c.image }}" alt="" loading="lazy" width="240" height="126"></span>
+    </a>
+    {% endfor %}
+  </section>
+  {% else %}
+  <header class="list-head"><h1>전체 글 <small>{{ page_no }}쪽</small></h1></header>
+  {% endif %}
+
+  {{ chips('all') }}
+
+  <section aria-labelledby="recent-h">
+    <div class="sec-h"><h2 id="recent-h">최근 글</h2></div>
+    {% if items %}
+    <div class="list">{% for p in items %}{{ item(p) }}{% endfor %}</div>
+    {% else %}
+    <p class="empty">첫 글을 준비하고 있어요. 곧 만나요!</p>
+    {% endif %}
+    {{ pager(page_no, page_total, base) }}
+  </section>
+</main>
+{% endblock %}

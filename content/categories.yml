@@ -1,0 +1,22 @@
+# 카테고리 — key는 주소에 쓰이므로 바꾸지 않습니다.
+# name(화면 이름)·short(메뉴용 짧은 이름)·description·순서는 자유롭게 바꿔도 글 주소는 그대로입니다.
+# 새 카테고리는 아래에 추가하고, 기본 이미지는 blog/assets/cat/<key>.png 로 둡니다.
+- key: middle-school
+  name: 중학교 배정·학군
+  short: 중학교 배정·학군
+  description: 2027학년도 바뀐 배정, 학교군과 통학 거리.
+
+- key: high-school
+  name: 고교 내신·입시제도
+  short: 고교 내신·입시
+  description: 학교별 1등급 자리, 고교학점제 성취평가.
+
+- key: academy
+  name: 학원 고르기
+  short: 학원 고르기
+  description: 상담 질문, 구별 학원가 비교, 셔틀과 라이딩.
+
+- key: elementary
+  name: 초등 학부모 실전
+  short: 초등 학부모 실전
+  description: 초5가 미리 챙길 일, 품앗이로 시간 버는 법.
