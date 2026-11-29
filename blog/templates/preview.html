@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>미리보기 | {{ site.name }}</title>
+<link rel="icon" href="/hakding-logo.svg" type="image/svg+xml">
+<style>
+  :root{--ink:#1c1917;--soft:#57534e;--mute:#a8a29e;--line:#ece8e3;--card:#f5f2ee;--pt:#b4572b;--pt-weak:#fdf1ea;--ok:#2f6b46}
+  *{box-sizing:border-box}
+  body{margin:0;background:#ebe7e2;color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;height:100vh;display:flex;flex-direction:column}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  h1{font-size:15px;margin:0;white-space:nowrap}
+  select{flex:1;min-width:220px;max-width:560px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .seg{display:flex;background:var(--card);border-radius:10px;padding:3px}
+  .seg button{border:0;background:none;font:inherit;padding:6px 12px;border-radius:8px;color:var(--soft);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .open{color:var(--pt);font-weight:700;text-decoration:none;white-space:nowrap}
+  .status{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fff2b3;color:#6b5600}
+  .status.live{background:#e9f2ec;color:var(--ok)}
+  main{flex:1;overflow:auto;display:flex;justify-content:center;padding:20px}
+  .stage{flex:none;transform-origin:top center}
+  .stage iframe{display:block;border:0;background:#fff;width:100%;height:100%;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+  .stage.mobile iframe,.stage.tablet iframe{border-radius:28px;outline:10px solid #1c1917}
+  .size{position:fixed;left:16px;bottom:14px;font:12px ui-monospace,Consolas,monospace;color:var(--soft);background:#fff;padding:4px 8px;border-radius:8px}
+  .toggle{position:fixed;right:18px;bottom:18px;display:flex;align-items:center;gap:10px;color:var(--ok);font-weight:700;background:none;border:0;cursor:pointer;font-size:14px}
+  .toggle span.icon{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ok);background:#fff;display:grid;place-items:center;font-size:20px}
+  .empty{margin:auto;color:var(--soft);text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>👀 미리보기</h1>
+  {% if items %}
+  <label class="sr" for="pick" style="position:absolute;left:-9999px">미리볼 글</label>
+  <select id="pick">
+    {% for p in items %}
+    <option value="{{ p.preview_url if p.draft else p.url }}" data-slug="{{ p.slug }}" data-status="{{ p.status_label or '공개' }}">[{{ p.status_label or '공개' }}] {{ p.title }} · {{ p.date|ymd }}</option>
+    {% endfor %}
+  </select>
+  <span class="status" id="status"></span>
+  <div class="seg" role="group" aria-label="화면 크기">
+    <button type="button" data-mode="pc">PC</button>
+    <button type="button" data-mode="tablet">태블릿</button>
+    <button type="button" data-mode="mobile">모바일</button>
+  </div>
+  <a class="open" id="open" href="#" target="_blank" rel="noopener">새 창 ↗</a>
+  {% endif %}
+</header>
+<main id="main">
+  {% if items %}
+  <div class="stage" id="stage"><iframe id="frame" title="글 미리보기"></iframe></div>
+  {% else %}
+  <p class="empty">아직 글이 없어요. 편집기에서 글을 쓰고 저장하면 1~2분 뒤 여기에 나타나요.</p>
+  {% endif %}
+</main>
+{% if items %}
+<div class="size" id="size"></div>
+<button class="toggle" id="toggle" type="button"><span id="tlabel"></span><span class="icon" id="ticon" aria-hidden="true"></span></button>
+<script>
+(function () {
+  var MODES = {pc: {w: 1280, label: "PC 화면", icon: "🖥"}, tablet: {w: 768, label: "태블릿 화면", icon: "▯"}, mobile: {w: 375, label: "모바일 화면", icon: "📱"}};
+  var ORDER = ["pc", "tablet", "mobile"];
+  var pick = document.getElementById("pick"), frame = document.getElementById("frame"), stage = document.getElementById("stage"),
+      main = document.getElementById("main"), mode = "pc";
+  try { mode = localStorage.getItem("hk-preview-mode") || "pc"; } catch (e) {}
+  var q = new URLSearchParams(location.search).get("p");
+  if (q) { for (var i = 0; i < pick.options.length; i++) if (pick.options[i].dataset.slug === q) pick.selectedIndex = i; }
+
+  function layout() {
+    var m = MODES[mode], availW = main.clientWidth - 40, availH = main.clientHeight - 40;
+    var scale = Math.min(1, availW / m.w);
+    stage.className = "stage " + mode;
+    stage.style.width = m.w + "px";
+    stage.style.height = (availH / scale) + "px";
+    stage.style.transform = scale < 1 ? "scale(" + scale + ")" : "";
+    document.getElementById("size").textContent = m.w + "px" + (scale < 1 ? " · " + Math.round(scale * 100) + "% 축소 표시" : "");
+    document.getElementById("tlabel").textContent = m.label;
+    document.getElementById("ticon").textContent = m.icon;
+    document.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.mode === mode); });
+  }
+  function setMode(m) { mode = m; try { localStorage.setItem("hk-preview-mode", m); } catch (e) {} layout(); }
+  function load() {
+    var o = pick.options[pick.selectedIndex], url = o.value;
+    frame.src = url;
+    document.getElementById("open").href = url;
+    var st = document.getElementById("status");
+    st.textContent = o.dataset.status; st.className = "status" + (o.dataset.status === "공개" ? " live" : "");
+    history.replaceState(null, "", "?p=" + o.dataset.slug);
+  }
+  document.querySelectorAll(".seg button").forEach(function (b) { b.onclick = function () { setMode(b.dataset.mode); }; });
+  document.getElementById("toggle").onclick = function () { setMode(ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length]); };
+  pick.onchange = load;
+  window.addEventListener("resize", layout);
+  layout(); load();
+})();
+</script>
+{% endif %}
+</body>
+</html>
