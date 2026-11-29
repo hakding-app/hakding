@@ -8,6 +8,7 @@ python scripts/build_blog.py --preview  # 내 PC 미리보기: 초안·예약 �
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import math
 import re
@@ -192,9 +193,11 @@ def load_pages(preview):
         if meta.get("status") != "published" and not preview:
             continue
         slug = str(meta.get("slug") or path.stem)
+        html = markdown.markdown(body, extensions=["tables", "sane_lists"])
+        html = html.replace("<table>", '<div class="tbl"><table>').replace("</table>", "</table></div>")
         pages.append({"title": meta.get("title", slug), "slug": slug, "description": meta.get("description", ""),
                       "updated": meta.get("updated"), "url": f"/{slug}/", "draft": meta.get("status") != "published",
-                      "html": markdown.markdown(body, extensions=["tables", "sane_lists"])})
+                      "html": html})
     return pages
 
 
@@ -254,7 +257,8 @@ def main():
     env = Environment(loader=FileSystemLoader(BLOG / "templates"), autoescape=select_autoescape(["html"]),
                       trim_blocks=True, lstrip_blocks=True)
     env.filters["ymd"] = lambda d: f"{d:%Y.%m.%d}" if d else ""
-    env.globals.update(site=site, cats=cat_list, preview=a.preview, year=today.year)
+    css_ver = hashlib.md5((BLOG / "assets" / "blog.css").read_bytes()).hexdigest()[:8]  # CSS가 바뀌면 주소도 바뀌어 캐시 무효화
+    env.globals.update(site=site, cats=cat_list, preview=a.preview, year=today.year, css_ver=css_ver)
     ads_on = bool(site["ads"].get("enabled") and site["ads"].get("client"))
     env.globals["ads_on"] = ads_on
     ad_tpl = env.get_template("partials/ad.html")
