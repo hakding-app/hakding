@@ -28,6 +28,8 @@ KST = dt.timezone(dt.timedelta(hours=9))
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PER_PAGE = 12
 REQUIRED = ("title", "slug", "description", "date", "category", "status")
+HOME_SLOTS = ("none", "large", "small")  # 머리말 home: 블로그 홈 큰 카드 / 추천 글 / 홈에 안 띄움
+PICKS = 3
 # 앱 파일을 _site로 복사할 때 빼는 것 (빌드 재료·저장소 관리 파일). .gitignore 항목도 함께 뺀다.
 SKIP = {".git", ".github", "content", "blog", "scripts", "_site", "requirements.txt", ".gitignore", ".pages.yml",
         "README.md", "__pycache__"}
@@ -99,7 +101,7 @@ def body_to_html(md_text, path, site):
         if not c:
             err(f"{path.name}: site.yml 에 cta '{m.group(1)}' 가 없습니다")
             return ""
-        return (f'<div class="card cta"><div><b>{c["title"]}</b><p>{c["text"]}</p></div>'
+        return (f'<div class="cta"><b>{c["title"]}</b><p>{c["text"]}</p>'
                 f'<a href="{c["url"]}">{c["button"]}</a></div>')
     md_text = CTA_RE.sub(cta, md_text)
 
@@ -186,6 +188,9 @@ def load_post(path, meta, body, cats, site, today, slugs):
         return None
     if meta["status"] not in ("draft", "published"):
         err(f"{path.name}: status 는 draft 또는 published 입니다")
+    home = str(meta.get("home") or "none")
+    if home not in HOME_SLOTS:
+        err(f"{path.name}: home 은 {', '.join(HOME_SLOTS)} 중 하나입니다 ({home})")
     # 썸네일: 파일 이름만 써도 되고, 편집기가 넣는 /blog/images/파일 형태도 받는다
     thumb_file = re.sub(r"^/?blog/images/", "", str(meta.get("thumbnail") or "").strip())
     if thumb_file and not meta.get("thumbnail_alt"):
@@ -205,7 +210,7 @@ def load_post(path, meta, body, cats, site, today, slugs):
         "date": date, "updated": updated, "cat": cat, "tags": [str(t) for t in meta.get("tags") or [] if t],
         "thumb": f"/blog/images/{thumb_file}" if thumb_file else cat["image"],
         "thumb_alt": meta.get("thumbnail_alt") or f"{cat['name']} 카테고리 기본 이미지",
-        "has_thumb": bool(thumb_file), "series": series,
+        "has_thumb": bool(thumb_file), "series": series, "home": home,
         "redirect_from": meta.get("redirect_from") or [], "url": f"/posts/{slug}/",
         "preview_url": f"/_preview/{slug}/",
         "html": html, "toc": toc, "minutes": minutes, "draft": not live,
@@ -306,13 +311,22 @@ def main():
     if (CONTENT / "posts" / "images").exists():
         shutil.copytree(CONTENT / "posts" / "images", OUT / "blog" / "images")
 
-    # 블로그 홈 + 쪽 넘김
-    featured = next((p for p in posts if p["slug"] == site.get("featured")), posts[0] if posts else None)
+    # 블로그 홈 (벤토만): 큰 카드 = home: large → site.featured → 최신 글,
+    # 추천 글 = home: small (최신순 3편), 모자라면 최신 글로 채움. home: none 은 채움에서도 뺀다
+    featured = (next((p for p in posts if p["home"] == "large"), None)
+                or next((p for p in posts if p["slug"] == site.get("featured")), None)
+                or (posts[0] if posts else None))
+    picks = [p for p in posts if p["home"] == "small" and p is not featured][:PICKS]
+    picks += [p for p in posts if p["home"] != "none" and p is not featured and p not in picks][:PICKS - len(picks)]
+    write("/blog/", env.get_template("home.html").render(
+        path="/blog/", featured=featured, picks=picks, nav_active="home"))
+
+    # 전체 글 + 쪽 넘김
     chunks = pages_of(posts)
     for i, items in enumerate(chunks, 1):
-        path = "/blog/" if i == 1 else f"/blog/page/{i}/"
-        write(path, env.get_template("home.html").render(
-            path=path, items=items, page_no=i, page_total=len(chunks), base="/blog/", featured=featured,
+        path = "/blog/all/" if i == 1 else f"/blog/all/page/{i}/"
+        write(path, env.get_template("all.html").render(
+            path=path, items=items, total=len(posts), page_no=i, page_total=len(chunks), base="/blog/all/",
             nav_active="all"))
 
     # 카테고리
@@ -361,7 +375,8 @@ def main():
         write(pg["url"], env.get_template("page.html").render(path=pg["url"], page=pg, nav_active=""))
 
     # sitemap · robots · RSS (공개된 것만 — 미리보기에서도 초안은 넣지 않음)
-    urls =[("/blog/", max([p["updated"] or p["date"] for p in live], default=today))]
+    last = max([p["updated"] or p["date"] for p in live], default=today)
+    urls = [("/blog/", last), ("/blog/all/", last)]
     urls += [(c["url"], None) for c in cat_list if any(p["cat"] is c for p in live)]
     urls += [(p["url"], p["updated"] or p["date"]) for p in live]
     urls += [(pg["url"], pg["updated"]) for pg in pages if not pg["draft"]]

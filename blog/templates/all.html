@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import row, side, pager %}
+{% block title %}전체 글{% if page_no > 1 %} · {{ page_no }}쪽{% endif %} | {{ site.name }}{% endblock %}
+{% block main %}
+<main class="wrap">
+  <header class="list-head">
+    <span class="label">All posts</span>
+    <h1>전체 글{% if page_no > 1 %} <small>{{ page_no }}쪽</small>{% endif %}</h1>
+    <p>울산 학부모를 위한 교육 정보, 최신 글부터.</p>
+  </header>
+  <div class="listing">
+    {{ side('all') }}
+    <section aria-label="전체 글 목록">
+      <h2 class="list-h">{{ total }} posts</h2>
+      {% if items %}
+      <div class="rows">{% for p in items %}{{ row(p) }}{% endfor %}</div>
+      {% else %}
+      <p class="empty">첫 글을 준비하고 있어요. 곧 만나요!</p>
+      {% endif %}
+      {{ pager(page_no, page_total, base) }}
+    </section>
+  </div>
+</main>
+{% endblock %}

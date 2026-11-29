@@ -82,6 +82,19 @@ content:
               label: 학원 고르기
             - name: elementary
               label: 초등 학부모 실전
+      - name: home
+        label: 블로그 홈에 띄우기
+        type: select
+        default: none
+        description: "큰 카드 = 홈 복숭아 카드의 '이번 주 글' 버튼(1편만, 여럿이면 최신 글). 추천 글 = 홈 아래 카드 3칸(최신순). 아무 글도 지정 안 하면 최신 글로 자동 채움."
+        options:
+          values:
+            - name: none
+              label: 없음 (전체 글·카테고리에만)
+            - name: large
+              label: 큰 카드
+            - name: small
+              label: 추천 글
       - name: description
         label: 요약 (검색 결과·목록에 보이는 문장)
         type: text
