@@ -1,22 +1,26 @@
-{% macro item(p) %}
-<article class="item">
-  <a href="{{ p.url }}" tabindex="-1"><img class="thumb{% if not p.has_thumb %} default{% endif %}" src="{{ p.thumb }}" alt="{{ p.thumb_alt }}" loading="lazy" width="92" height="92"></a>
+{# 타이포 목록 한 줄: 날짜 | 카테고리·제목·요약 #}
+{% macro row(p, summary=true) %}
+<article class="row">
+  <time datetime="{{ p.date }}">{{ p.date|ymd }}</time>
   <div>
-    <span class="cat">{{ p.cat.name }}</span>{% if p.status_label %} <span class="draft-tag">{{ p.status_label }}</span>{% endif %}
+    <a class="cat" href="{{ p.cat.url }}">{{ p.cat.name }}</a>{% if p.status_label %}<span class="draft-tag">{{ p.status_label }}</span>{% endif %}
     <h3><a href="{{ p.url }}">{{ p.title }}</a></h3>
-    <p>{{ p.description }}</p>
-    <div class="meta"><time datetime="{{ p.date }}">{{ p.date|ymd }}</time><span>{{ p.minutes }}분</span></div>
+    {% if summary %}<p>{{ p.description }}</p>{% endif %}
   </div>
 </article>
 {% endmacro %}
 
-{% macro chips(active) %}
-<ul class="chips" aria-label="카테고리">
-  <li><a href="/blog/"{% if active == 'all' %} aria-current="page"{% endif %}>전체 <b>{{ cats|sum(attribute='count') }}</b></a></li>
-  {% for c in cats %}
-  <li><a href="{{ c.url }}"{% if active == c.key %} aria-current="page"{% endif %}>{{ c.name }} <b>{{ c.count }}</b></a></li>
-  {% endfor %}
-</ul>
+{# 목록 왼쪽 카테고리 (모바일에서는 가로로 밀기) #}
+{% macro side(active) %}
+<aside class="side">
+  <h2>Categories</h2>
+  <ul>
+    <li><a href="/blog/all/"{% if active == 'all' %} aria-current="page"{% endif %}>전체 <b>{{ cats|sum(attribute='count') }}</b></a></li>
+    {% for c in cats %}
+    <li><a href="{{ c.url }}"{% if active == c.key %} aria-current="page"{% endif %}>{{ c.name }} <b>{{ c.count }}</b></a></li>
+    {% endfor %}
+  </ul>
+</aside>
 {% endmacro %}
 
 {% macro pager(page_no, page_total, base) %}
