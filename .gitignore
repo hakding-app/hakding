@@ -1,0 +1,15 @@
+# 로컬 전용 — 공개 저장소에 올리지 않는 파일
+# (관리자 주소·운영 메모·백업·Firestore 규칙 원본)
+_backup/
+firestore.rules
+설정가이드.md
+최초홍보글.txt
+학딩_주소모음.html
+
+# 빌드 결과·임시 파일
+_site/
+__pycache__/
+*.pyc
+.claude/
+Thumbs.db
+desktop.ini
