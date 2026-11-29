@@ -29,13 +29,15 @@ SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PER_PAGE = 12
 REQUIRED = ("title", "slug", "description", "date", "category", "status")
 # 앱 파일을 _site로 복사할 때 빼는 것 (빌드 재료·저장소 관리 파일). .gitignore 항목도 함께 뺀다.
-SKIP = {".git", ".github", "content", "blog", "scripts", "_site", "requirements.txt", ".gitignore", "README.md", "__pycache__"}
+SKIP = {".git", ".github", "content", "blog", "scripts", "_site", "requirements.txt", ".gitignore", ".pages.yml",
+        "README.md", "__pycache__"}
 
-errors = []
+errors, warnings = [], []
+_sink = None  # 글 하나를 처리하는 동안 문제를 모아 두는 곳 (초안이면 경고로 돌린다)
 
 
 def err(msg):
-    errors.append(msg)
+    (errors if _sink is None else _sink).append(msg)
 
 
 # ---------- 읽기 ----------
@@ -68,7 +70,9 @@ def as_date(v, path, field):
 
 # ---------- 본문 변환 ----------
 
-NOTE_RE = re.compile(r"^> \[!note\][ \t]*(.*)\n((?:>.*\n?)*)", re.M)
+# 편집기(Pages CMS)가 [ ] { } 앞에 역슬래시를 붙여 저장해도 알아보도록 \\? 허용
+NOTE_RE = re.compile(r"^> \\?\[!note\\?\][ \t]*(.*)\n((?:>.*\n?)*)", re.M)
+CTA_RE = re.compile(r"\\?\{\\?\{\s*cta\s+([\w-]+)\s*\\?\}\\?\}")
 IMG_P_RE = re.compile(r'<p><img alt="([^"]*)" src="([^"]+)"(?: title="([^"]*)")? ?/?></p>')
 H2_RE = re.compile(r"<h2>(.*?)</h2>", re.S)
 TAG_RE = re.compile(r"<[^>]+>")
@@ -90,7 +94,7 @@ def body_to_html(md_text, path, site):
             return ""
         return (f'<div class="card cta"><div><b>{c["title"]}</b><p>{c["text"]}</p></div>'
                 f'<a href="{c["url"]}">{c["button"]}</a></div>')
-    md_text = re.sub(r"\{\{\s*cta\s+([\w-]+)\s*\}\}", cta, md_text)
+    md_text = CTA_RE.sub(cta, md_text)
 
     # 그림 파일 이름만 쓰면 /blog/images/ 로
     md_text = re.sub(r"(!\[[^\]]*\]\()(?!https?://|/)([^)\s]+)", r"\1/blog/images/\2", md_text)
@@ -136,52 +140,68 @@ def load_categories():
     return {c["key"]: c for c in cats}
 
 
-def load_posts(cats, site, today, preview):
+def load_posts(cats, site, today):
+    """모든 글을 읽는다. 공개 글의 문제는 빌드 실패, 초안의 문제는 경고만 하고 그 초안을 건너뛴다
+    (쓰다 만 초안 하나 때문에 다른 글 배포가 막히지 않게)."""
+    global _sink
     posts, slugs = [], {}
     for path in sorted((CONTENT / "posts").glob("*.md")):
         meta, body = read_front(path)
         if meta is None:
             continue
-        missing = [k for k in REQUIRED if not meta.get(k)]
-        if missing:
-            err(f"{path.name}: 필수 항목이 없습니다 — {', '.join(missing)}")
+        _sink = []
+        post = load_post(path, meta, body, cats, site, today, slugs)
+        problems, _sink = _sink, None
+        if problems:
+            (errors if meta.get("status") == "published" else warnings).extend(problems)
             continue
-        slug = str(meta["slug"])
-        if not SLUG_RE.match(slug):
-            err(f"{path.name}: slug '{slug}' — 영문 소문자·숫자·하이픈만 씁니다")
-        if slug in slugs:
-            err(f"{path.name}: slug '{slug}' 가 {slugs[slug]} 와 겹칩니다")
-        slugs[slug] = path.name
-        if meta["category"] not in cats:
-            err(f"{path.name}: 없는 카테고리 '{meta['category']}' (categories.yml 확인)")
-            continue
-        if meta["status"] not in ("draft", "published"):
-            err(f"{path.name}: status 는 draft 또는 published 입니다")
-        if meta.get("thumbnail") and not meta.get("thumbnail_alt"):
-            err(f"{path.name}: thumbnail 이 있으면 thumbnail_alt(대체텍스트)도 써야 합니다")
-        if meta.get("thumbnail") and not (CONTENT / "posts" / "images" / str(meta["thumbnail"])).exists():
-            err(f"{path.name}: 썸네일 파일 content/posts/images/{meta['thumbnail']} 이 없습니다")
-        date = as_date(meta["date"], path, "date")
-        updated = as_date(meta["updated"], path, "updated") if meta.get("updated") else None
-        if date is None:
-            continue
-        live = meta["status"] == "published" and date <= today
-        if not (live or preview):
-            continue
-        html, toc, minutes = body_to_html(body, path, site)
-        cat = cats[meta["category"]]
-        thumb = f"/blog/images/{meta['thumbnail']}" if meta.get("thumbnail") else cat["image"]
-        posts.append({
-            "title": meta["title"], "slug": slug, "description": meta["description"].strip(),
-            "date": date, "updated": updated, "cat": cat, "tags": [str(t) for t in meta.get("tags") or []],
-            "thumb": thumb, "thumb_alt": meta.get("thumbnail_alt") or f"{cat['name']} 카테고리 기본 이미지",
-            "has_thumb": bool(meta.get("thumbnail")), "series": meta.get("series"),
-            "redirect_from": meta.get("redirect_from") or [], "url": f"/posts/{slug}/",
-            "html": html, "toc": toc, "minutes": minutes, "draft": not live,
-            "status_label": "" if live else ("초안" if meta["status"] == "draft" else f"예약 {date:%m.%d}"),
-        })
+        if post:
+            posts.append(post)
     posts.sort(key=lambda p: (p["date"], p["slug"]), reverse=True)
     return posts
+
+
+def load_post(path, meta, body, cats, site, today, slugs):
+    missing = [k for k in REQUIRED if not meta.get(k)]
+    if missing:
+        err(f"{path.name}: 필수 항목이 없습니다 — {', '.join(missing)}")
+        return None
+    slug = str(meta["slug"])
+    if not SLUG_RE.match(slug):
+        err(f"{path.name}: slug '{slug}' — 영문 소문자·숫자·하이픈만 씁니다")
+    if slug in slugs:
+        err(f"{path.name}: slug '{slug}' 가 {slugs[slug]} 와 겹칩니다")
+    slugs[slug] = path.name
+    if meta["category"] not in cats:
+        err(f"{path.name}: 없는 카테고리 '{meta['category']}' (categories.yml 확인)")
+        return None
+    if meta["status"] not in ("draft", "published"):
+        err(f"{path.name}: status 는 draft 또는 published 입니다")
+    # 썸네일: 파일 이름만 써도 되고, 편집기가 넣는 /blog/images/파일 형태도 받는다
+    thumb_file = re.sub(r"^/?blog/images/", "", str(meta.get("thumbnail") or "").strip())
+    if thumb_file and not meta.get("thumbnail_alt"):
+        err(f"{path.name}: thumbnail 이 있으면 thumbnail_alt(대체텍스트)도 써야 합니다")
+    if thumb_file and not (CONTENT / "posts" / "images" / thumb_file).exists():
+        err(f"{path.name}: 썸네일 파일 content/posts/images/{thumb_file} 이 없습니다")
+    date = as_date(meta["date"], path, "date")
+    updated = as_date(meta["updated"], path, "updated") if meta.get("updated") else None
+    if date is None:
+        return None
+    live = meta["status"] == "published" and date <= today
+    html, toc, minutes = body_to_html(body, path, site)
+    cat = cats[meta["category"]]
+    series = meta.get("series") if isinstance(meta.get("series"), dict) and meta["series"].get("name") else None
+    return {
+        "title": meta["title"], "slug": slug, "description": str(meta["description"]).strip(),
+        "date": date, "updated": updated, "cat": cat, "tags": [str(t) for t in meta.get("tags") or [] if t],
+        "thumb": f"/blog/images/{thumb_file}" if thumb_file else cat["image"],
+        "thumb_alt": meta.get("thumbnail_alt") or f"{cat['name']} 카테고리 기본 이미지",
+        "has_thumb": bool(thumb_file), "series": series,
+        "redirect_from": meta.get("redirect_from") or [], "url": f"/posts/{slug}/",
+        "preview_url": f"/_preview/{slug}/",
+        "html": html, "toc": toc, "minutes": minutes, "draft": not live,
+        "status_label": "" if live else ("초안" if meta["status"] == "draft" else f"예약 {date:%m.%d}"),
+    }
 
 
 def load_pages(preview):
@@ -244,11 +264,16 @@ def main():
     site = yaml.safe_load((CONTENT / "site.yml").read_text("utf-8"))
     today = dt.datetime.now(KST).date()
     cats = load_categories()
-    posts = load_posts(cats, site, today, a.preview)
+    all_posts = load_posts(cats, site, today)
     pages = load_pages(a.preview)
+    if warnings:
+        print("초안 경고 — 이 초안들은 고칠 때까지 미리보기에서도 빠집니다:", *[f"  - {w}" for w in warnings], sep="\n")
     if errors:
         print("빌드 실패 — 아래를 고쳐 주세요:", *[f"  - {e}" for e in errors], sep="\n")
         sys.exit(1)
+    live = [p for p in all_posts if not p["draft"]]
+    unlisted = [p for p in all_posts if p["draft"]]  # 초안·예약 글 → /_preview/ 에만
+    posts = all_posts if a.preview else live          # 목록·카테고리·관련 글에 쓰는 글
 
     for c in cats.values():
         c["count"] = sum(1 for p in posts if p["cat"] is c)
@@ -290,9 +315,10 @@ def main():
                 path=path, cat=c, items=items, page_no=i, page_total=len(cchunks), base=c["url"],
                 nav_active=c["key"]))
 
-    # 글
-    for p in posts:
-        mid = ad_tpl.render(slot="mid") if (ads_on or a.preview) else ""
+    # 글 (+ 초안·예약 글은 /_preview/글주소/ 에 검색 제외로)
+    def render_post(p, is_preview):
+        show = a.preview or is_preview
+        mid = ad_tpl.render(slot="mid", preview=show) if (ads_on or show) else ""
         body = Markup(p["html"].replace("<!--AD_MID-->", mid))
         ld = [{
             "@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"],
@@ -305,19 +331,27 @@ def main():
                 {"@type": "ListItem", "position": 1, "name": "블로그", "item": site["url"] + "/blog/"},
                 {"@type": "ListItem", "position": 2, "name": p["cat"]["name"], "item": site["url"] + p["cat"]["url"]},
                 {"@type": "ListItem", "position": 3, "name": p["title"], "item": site["url"] + p["url"]}]}]
-        write(p["url"], env.get_template("post.html").render(
-            path=p["url"], post=p, body=body, related=related(p, posts), nav_active=p["cat"]["key"],
-            jsonld=Markup(json.dumps(ld, ensure_ascii=False).replace("</", "<\\/"))))
+        return env.get_template("post.html").render(
+            path=p["url"], post=p, body=body, related=related(p, posts), nav_active=p["cat"]["key"], preview=show,
+            jsonld=Markup(json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")))
+
+    for p in posts:
+        write(p["url"], render_post(p, False))
         for old in p["redirect_from"]:
             write(f"/posts/{old}/", env.get_template("redirect.html").render(to=p["url"]))
+    for p in unlisted:
+        write(p["preview_url"], render_post(p, True))
+
+    # 미리보기 화면: 글을 골라 PC·태블릿·모바일 폭으로 보기 (검색 제외)
+    order = sorted(all_posts, key=lambda p: (not p["draft"], -p["date"].toordinal()))
+    write("/_preview/", env.get_template("preview.html").render(path="/_preview/", items=order))
 
     # 소개·개인정보처리방침·문의
     for pg in pages:
         write(pg["url"], env.get_template("page.html").render(path=pg["url"], page=pg, nav_active=""))
 
     # sitemap · robots · RSS (공개된 것만 — 미리보기에서도 초안은 넣지 않음)
-    live = [p for p in posts if not p["draft"]]
-    urls = [("/blog/", max([p["updated"] or p["date"] for p in live], default=today))]
+    urls =[("/blog/", max([p["updated"] or p["date"] for p in live], default=today))]
     urls += [(c["url"], None) for c in cat_list if any(p["cat"] is c for p in live)]
     urls += [(p["url"], p["updated"] or p["date"]) for p in live]
     urls += [(pg["url"], pg["updated"]) for pg in pages if not pg["draft"]]
@@ -327,7 +361,7 @@ def main():
         sm.append(f"  <url><loc>{escape(site['url'] + u)}</loc>" + (f"<lastmod>{lm}</lastmod>" if lm else "") + "</url>")
     sm.append("</urlset>")
     write("/sitemap.xml", "\n".join(sm) + "\n")
-    write("/robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {site['url']}/sitemap.xml\n")
+    write("/robots.txt", f"User-agent: *\nAllow: /\nDisallow: /_preview/\n\nSitemap: {site['url']}/sitemap.xml\n")
     items = "".join(
         f"<item><title>{escape(p['title'])}</title><link>{site['url']}{p['url']}</link><guid>{site['url']}{p['url']}</guid>"
         f"<pubDate>{dt.datetime.combine(p['date'], dt.time(6), KST):%a, %d %b %Y %H:%M:%S +0900}</pubDate>"
@@ -337,7 +371,8 @@ def main():
           f"<title>{escape(site['name'])}</title><link>{site['url']}/blog/</link>"
           f"<description>{escape(site['home_desc'])}</description><language>ko</language>{items}</channel></rss>\n")
 
-    print(f"빌드 완료 → {OUT}  (글 {len(posts)}편{' · 초안 포함 미리보기' if a.preview else ''}, 공개 {len(live)}편, 페이지 {len(pages)}개)")
+    print(f"빌드 완료 → {OUT}  (공개 {len(live)}편, 초안·예약 {len(unlisted)}편은 /_preview/, 페이지 {len(pages)}개"
+          f"{' · 내 PC 미리보기' if a.preview else ''})")
 
 
 if __name__ == "__main__":
