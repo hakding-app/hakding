@@ -2605,8 +2605,9 @@ const A = {
   exportAcadCsv: async () => {
     toast("학원 정보를 모으는 중…");
     const fullList = await BE.db.list("academies").catch(() => S.data.academies);
-    const rows = [["학원명", "과목", "동네", "주소", "대상", "셔틀", "수업시간", "수강료", "후기수", ...ITEMS.map(([, l]) => l), "종합"]];
-    fullList.forEach((a) => { const g = aggFor(a.id); rows.push([a.name, a.category, a.dong, a.address, a.target, a.shuttle, a.hours, a.fee, g.count, ...ITEMS.map(([k]) => (g.count ? r1(g.per[k]) : "")), g.count ? r1(g.overall) : ""]); });
+    // 뒤쪽 칸(학딩ID~상태)은 학원 정보 일괄 수집·반영 때 학딩 학원과 정확히 잇고, 이미 채워진 칸을 알기 위한 것
+    const rows = [["학원명", "과목", "동네", "주소", "대상", "셔틀", "수업시간", "수강료", "후기수", ...ITEMS.map(([, l]) => l), "종합", "학딩ID", "나이스번호", "대상학년", "차량오는곳", "상태"]];
+    fullList.forEach((a) => { const g = aggFor(a.id); rows.push([a.name, a.category, a.dong, a.address, a.target, a.shuttle, a.hours, a.fee, g.count, ...ITEMS.map(([k]) => (g.count ? r1(g.per[k]) : "")), g.count ? r1(g.overall) : "", a.id, a.sourceId || "", (a.targetGrades || []).join(","), a.shuttleArea || "", a.closed ? "폐원" : a.hidden ? "숨김" : ""]); });
     download("﻿" + rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n"), `학딩_학원목록_${ymd()}.csv`, "text/csv;charset=utf-8");
   },
   // 일괄 올린 후기 초기화: '맘카페 정리 올리기'로 넣은 후기(seed:true)만 지움. 회원 후기·운영자가 직접 쓴 후기는 그대로
