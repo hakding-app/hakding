@@ -1812,7 +1812,7 @@ async function loadSyncLogs() {
 function importHtml() {
   const c = S.ui.csv;
   setTimeout(loadSyncLogs, 0);
-  return neisHtml() + cafeHtml() + `
+  return neisHtml() + cafeHtml() + pubInfoHtml() + `
     <section class="card flat">
       <h3>CSV 파일로 가져오기 (대안)</h3>
       <p class="small muted">공공데이터포털 '전국학원및교습소표준데이터' CSV를 받아 올리면 학원 기본 정보를 한 번에 채워요. 지역 필터로 우리 시만 골라 주세요.</p>
@@ -1841,6 +1841,64 @@ function importHtml() {
         <button class="btn block" type="submit">가져오기 (기존 목록 교체)</button>
       </form>` : ""}
       <p class="xs muted">현재 ${S.data.apartments.length}개 등록됨</p>
+    </section>`;
+}
+/* ---------- 학원 공개 정보 올리기 (관리자 전용, 2026-12-07, H2·H3)
+   학원이 블로그·홈페이지·플레이스 사진에 직접 밝힌 대상 학년·셔틀·차량 오는 곳(학원정보 수집기 S5 결과 CSV)을 올린다.
+   - 학원별 원본은 academies.pubInfo 에 출처·날짜와 함께 따로 둔다 (학부모 제보와 구분, H2)
+   - 학딩 칸은 비어 있을 때만 채운다. 이미 값이 있고 다르면 덮어쓰지 않고 '다름'으로만 보여 준다
+   - 수정 기록(wikiLogs)에 '학원 공개 정보' 이름과 출처를 남긴다 ---------- */
+const PUB_NICK = "학원 공개 정보";
+function pubRows(c) {
+  const hi = (re) => c.header.findIndex((h) => re.test(h));
+  const ix = { on: hi(/^올리기/), id: hi(/학딩 ?ID/i), name: hi(/^학원명/), tg: hi(/대상 ?학년/), sh: hi(/^셔틀/), area: hi(/차량 ?오는 ?곳/), src: hi(/출처/), posted: hi(/근거 ?날짜/), checked: hi(/확인일/) };
+  const cell = (r, i) => (i >= 0 ? String(r[i] || "").trim() : "");
+  return c.rows.map((r) => {
+    const id = cell(r, ix.id); const a = id ? acadGet(id) : null;
+    const tg = cell(r, ix.tg).split(/[,\s]+/);
+    const p = { grades: TGRADES.filter((g) => tg.includes(g)), shuttle: ["운영", "없음"].includes(cell(r, ix.sh)) ? cell(r, ix.sh) : "", area: cleanArea(cell(r, ix.area)),
+      src: clip(cell(r, ix.src), 300), posted: clip(cell(r, ix.posted), 10), checked: clip(cell(r, ix.checked), 10) };
+    return { id, name: cell(r, ix.name), a, on: !/^(x|n|아니|제외)/i.test(cell(r, ix.on)), p, diff: a ? pubDiff(a, p) : null };
+  }).filter((x) => x.id || x.name);
+}
+// 칸마다 채움 / 같음 / 다름. 학딩 칸이 비어 있을 때만 채운다
+function pubDiff(a, p) {
+  const out = {};
+  const ag = a.targetGrades || [];
+  if (p.grades.length) out.grades = !ag.length ? "fill" : ag.join(",") === p.grades.join(",") ? "same" : "diff";
+  if (p.shuttle) out.shuttle = !a.shuttle || a.shuttle === "모름" ? "fill" : a.shuttle === p.shuttle ? "same" : "diff";
+  if (p.area) out.area = !a.shuttleArea ? "fill" : a.shuttleArea === p.area ? "same" : "diff";
+  return out;
+}
+function pubCell(st, v, cur) {
+  if (!st) return '<span class="xs muted">-</span>';
+  const b = st === "fill" ? '<span class="badge">채움</span>' : st === "same" ? '<span class="xs muted">같음</span>' : '<span class="badge danger">다름</span>';
+  return `${esc(v)} ${b}${st === "diff" ? `<br><span class="xs muted">학딩: ${esc(cur)}</span>` : ""}`;
+}
+function pubInfoHtml() {
+  const c = S.ui.csv; const on = !!(c && c.kind === "pubinfo"); const rows = on ? pubRows(c) : [];
+  const cnt = (k) => rows.filter((r) => r.diff && Object.values(r.diff).includes(k)).length;
+  return `
+    <section class="card flat">
+      <h3>학원 공개 정보 올리기</h3>
+      <p class="small muted">학원이 블로그·홈페이지·플레이스 사진에 직접 밝힌 대상 학년·셔틀·차량 오는 곳 CSV(학딩_학원공개정보_올리기_날짜.csv)를 올려요. 학딩에 <b>비어 있는 칸만</b> 채우고, 이미 값이 있으면 덮어쓰지 않아요. 수정 기록에는 '${PUB_NICK}'과 출처가 남아요.</p>
+      <form class="col" data-form="csvLoad" data-kind="pubinfo">
+        <div class="grid2"><input class="input" type="file" name="file" accept=".csv" required><select class="input" name="enc"><option value="utf-8">UTF-8</option><option value="euc-kr">EUC-KR (엑셀 'CSV' 저장)</option></select></div>
+        <button class="btn ghost block" type="submit">파일 읽기</button>
+      </form>
+      ${on ? `<form class="col" data-form="pubImport">
+        <p class="small"><b>${rows.length}</b>곳 중 학딩에서 찾은 곳 <b>${rows.filter((r) => r.a).length}</b> · 채울 곳 <b>${cnt("fill")}</b> · 학딩 값과 다른 곳 <b>${cnt("diff")}</b>(덮어쓰지 않음)</p>
+        <div class="scroll-x"><table class="table"><thead><tr><th></th><th>학원</th><th>대상 학년</th><th>셔틀</th><th>차량 오는 곳</th><th>출처</th></tr></thead><tbody>${rows.map((r, i) => `<tr>
+          <td><input type="checkbox" name="o${i}" ${r.a && r.on ? "checked" : ""} ${r.a ? "" : "disabled"}></td>
+          <td><b>${esc(r.a ? r.a.name : r.name)}</b><br><span class="xs muted">${r.a ? esc(r.a.dong || "") : '<span class="badge danger">학딩에 없음</span>'}</span></td>
+          <td class="small">${r.diff ? pubCell(r.diff.grades, r.p.grades.join(","), (r.a.targetGrades || []).join(",")) : esc(r.p.grades.join(","))}</td>
+          <td class="small">${r.diff ? pubCell(r.diff.shuttle, r.p.shuttle, r.a.shuttle) : esc(r.p.shuttle)}</td>
+          <td class="small">${r.diff ? pubCell(r.diff.area, r.p.area, r.a.shuttleArea) : esc(r.p.area)}</td>
+          <td class="xs">${/^https?:\/\//.test(r.p.src) ? `<a href="${esc(r.p.src)}" target="_blank" rel="noopener noreferrer">보기</a>` : ""} ${esc(r.p.posted)}</td>
+        </tr>`).join("")}</tbody></table></div>
+        <button class="btn block" type="submit">체크한 학원에 올리기</button>
+        <p class="xs muted">체크한 학원은 학원 공개 정보(출처·날짜)를 학원 정보에 따로 저장하고, 비어 있는 칸만 채워요. '다름'은 학부모·운영자가 적은 값을 그대로 둬요. 여러 번 올려도 이미 채운 칸은 다시 바뀌지 않아요.</p>
+      </form>` : ""}
     </section>`;
 }
 /* ---------- 맘카페 정리 올리기 (관리자 전용, 2026-11-10)
@@ -2631,7 +2689,7 @@ async function saveSchedule() { try { await BE.db.set("schedules", S.user.uid, {
 
 // 관리자 전용 동작·폼: 화면이 어떻게 열렸든 관리자가 아니면 실행하지 않음 (Firestore 규칙과 이중 방어)
 const ADMIN_ACTS = new Set(["hide", "adminDel", "repDone", "reqDone", "roomEdit", "roomDel", "neisOpen", "schoolSync", "artsSplit", "neisApply", "acadClose", "rebuildIdx", "acadRestore", "acadDelete", "exportAcadCsv", "adminTab", "seedReset", "memberOpen", "memberBan", "memberUnban", "memberUnstaff", "memberHideAll", "postDel", "edTable", "postCancel"]);
-const ADMIN_FORMS = new Set(["room", "backup", "decrypt", "neisFetch", "neisFiles", "csvLoad", "csvImport", "cafeImport", "post"]);
+const ADMIN_FORMS = new Set(["room", "backup", "decrypt", "neisFetch", "neisFiles", "csvLoad", "csvImport", "cafeImport", "pubImport", "post"]);
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const f = A[el.dataset.act]; if (!f) return;
@@ -2916,6 +2974,32 @@ const F = {
       n++; if (n % 50 === 0) toast(`${n} / ${items.length} 가져오는 중…`);
     }
     await rebuildIndex().catch(() => {}); S.ui.csv = null; toast(`${n}곳을 가져왔어요`); await refresh();
+  },
+  // 학원 공개 정보 올리기: 체크한 학원마다 pubInfo 저장 + 비어 있는 칸만 채움 (올리기 직전에 학원 정보를 다시 읽어 확인)
+  async pubImport(form, fd) {
+    const c = S.ui.csv; if (!c || c.kind !== "pubinfo") return;
+    const seen = new Set();
+    const jobs = pubRows(c).filter((r, i) => r.a && fd.get("o" + i) && !seen.has(r.id) && seen.add(r.id));
+    if (!jobs.length) { toast("올릴 학원을 체크해 주세요"); return; }
+    if (!(await ask(`${jobs.length}곳에 학원 공개 정보를 올릴까요?\n학딩에 비어 있는 칸만 채워요.`, "올리기"))) return;
+    let n = 0, g = 0;
+    for (const { id, p } of jobs) {
+      const a = await BE.db.get("academies", id); if (!a) continue;
+      const d = pubDiff(a, p); const patch = { pubInfo: { ...p, at: now() } }; const changes = [];
+      if (d.grades === "fill") { patch.targetGrades = p.grades; changes.push(`대상 학년: (없음) → ${p.grades.join(", ")}`); }
+      if (d.shuttle === "fill") { patch.shuttle = p.shuttle; changes.push(`셔틀: ${a.shuttle || "모름"} → ${p.shuttle}`); }
+      if (d.area === "fill") { patch.shuttleArea = p.area; changes.push(`차량 오는 곳: (없음) → ${p.area}`); }
+      if (changes.length) Object.assign(patch, { updatedAt: now(), updatedNick: PUB_NICK });
+      await BE.db.update("academies", id, patch);
+      if (changes.length) {
+        changes.push(`출처: 학원이 밝힌 정보${p.posted ? " (" + p.posted + " 글)" : ""}${p.src ? " " + p.src : ""}`);
+        await BE.db.add("wikiLogs", { academyId: id, uid: S.user.uid, nick: PUB_NICK, type: "edit", text: clip(changes.join("\n"), 800), at: now(), hidden: false });
+        g++;
+      }
+      n++; if (n % 20 === 0) toast(`${n} / ${jobs.length} 올리는 중…`);
+    }
+    if (g) await rebuildIndex().catch(() => {});
+    S.ui.csv = null; toast(`${n}곳에 학원 공개 정보를 저장했어요 · 칸을 채운 곳 ${g}곳`); await refresh();
   },
   // 맘카페 정리 올리기: 고른 학원마다 운영자 이름의 후기 1건 + (비어 있으면) 대상 학년
   async cafeImport(form, fd) {
