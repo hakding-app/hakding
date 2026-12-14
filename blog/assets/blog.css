@@ -105,6 +105,12 @@ a.card:hover h2,a.card:hover h3{color:var(--pt)}
 .body li{margin:4px 0}
 .body a{color:var(--pt);text-decoration:underline;text-underline-offset:3px}
 .body strong{font-weight:700}
+/* 편집기(/editor) 서식: 정렬({: .ta-center }) · 형광펜 · 밑줄 · 취소선 */
+.body .ta-center{text-align:center}
+.body .ta-right{text-align:right}
+.body mark{background:#fff1a8;color:inherit;padding:0 .15em;border-radius:3px}
+.body u{text-decoration:underline;text-underline-offset:3px}
+.body del{color:var(--mute)}
 .fig{margin:32px 0}
 .fig img{display:block;width:100%}
 .fig figcaption{font:12px/1.6 var(--mono);color:var(--mute);margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
