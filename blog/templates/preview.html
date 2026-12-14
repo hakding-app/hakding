@@ -27,6 +27,10 @@
   .toggle{position:fixed;right:18px;bottom:18px;display:flex;align-items:center;gap:10px;color:var(--ok);font-weight:700;background:none;border:0;cursor:pointer;font-size:14px}
   .toggle span.icon{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ok);background:#fff;display:grid;place-items:center;font-size:20px}
   .empty{margin:auto;color:var(--soft);text-align:center}
+  .admin{display:flex;gap:6px;margin-left:auto}
+  .admin[hidden]{display:none}
+  .admin a{font-weight:700;text-decoration:none;white-space:nowrap;padding:7px 12px;border-radius:10px;border:1px solid var(--line);color:var(--ink);background:#fff}
+  .admin a.primary{background:var(--pt);border-color:var(--pt);color:#fff}
 </style>
 </head>
 <body>
@@ -36,7 +40,7 @@
   <label class="sr" for="pick" style="position:absolute;left:-9999px">미리볼 글</label>
   <select id="pick">
     {% for p in items %}
-    <option value="{{ p.preview_url if p.draft else p.url }}" data-slug="{{ p.slug }}" data-status="{{ p.status_label or '공개' }}">[{{ p.status_label or '공개' }}] {{ p.title }} · {{ p.date|ymd }}</option>
+    <option value="{{ p.preview_url if p.draft else p.url }}" data-slug="{{ p.slug }}" data-file="{{ p.file }}" data-status="{{ p.status_label or '공개' }}">[{{ p.status_label or '공개' }}] {{ p.title }} · {{ p.date|ymd }}</option>
     {% endfor %}
   </select>
   <span class="status" id="status"></span>
@@ -47,7 +51,13 @@
   </div>
   <a class="open" id="open" href="#" target="_blank" rel="noopener">새 창 ↗</a>
   {% endif %}
+  {# 관리자 버튼 — 편집기(/editor)나 /admin 에 로그인한 브라우저에서만 보임(값은 읽지 않음). 편집기는 항상 맨 바깥 창에서 열기 #}
+  <nav class="admin" id="admin" aria-label="관리자 메뉴" hidden>
+    {% if items %}<a class="primary" id="edit" href="/editor/" target="_top">✏️ 이 글 편집</a>{% endif %}
+    <a href="/editor/?new=1" target="_top">글쓰기</a>
+  </nav>
 </header>
+<script>try{if(localStorage.getItem("hakding-editor.token")||localStorage.getItem("sveltia-cms.user"))document.getElementById("admin").hidden=false}catch(e){}</script>
 <main id="main">
   {% if items %}
   <div class="stage" id="stage"><iframe id="frame" title="글 미리보기"></iframe></div>
@@ -85,6 +95,7 @@
     var o = pick.options[pick.selectedIndex], url = o.value;
     frame.src = url;
     document.getElementById("open").href = url;
+    document.getElementById("edit").href = "/editor/?file=" + encodeURIComponent(o.dataset.file);
     var st = document.getElementById("status");
     st.textContent = o.dataset.status; st.className = "status" + (o.dataset.status === "공개" ? " live" : "");
     history.replaceState(null, "", "?p=" + o.dataset.slug);

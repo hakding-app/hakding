@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>학딩 블로그 글쓰기</title>
+<script>if (window.top !== window.self) { window.top.location.href = location.href; }</script>
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<!-- 아이콘 묶음 (인라인 SVG) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="1.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M3.5 17l5.2-5.2 3.8 3.8 2.6-2.6 5.4 5.4"/></symbol>
+    <symbol id="i-hr" viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M6 7h12M6 17h12" opacity=".35"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path d="M5 17c2.5 0 4-1.6 4-4.2V7H4.5v5.5H8M15 17c2.5 0 4-1.6 4-4.2V7h-4.5v5.5H18"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7L11.6 6.7"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.5-1.5"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="1"/><path d="M3 9.5h18M3 14.5h18M9 4.5v15M15 4.5v15"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><rect x="3.5" y="4" width="6" height="6" rx="1"/><path d="M5 7l1.3 1.3L8.5 6"/><rect x="3.5" y="14" width="6" height="6" rx="1"/><path d="M13 7h7.5M13 17h7.5"/></symbol>
+    <symbol id="i-cta" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+    <symbol id="i-color" viewBox="0 0 24 24"><path d="M7 16l5-12 5 12M8.8 11.8h6.4"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5-8 8H7.5v-4z"/><path d="M4 20.5h8"/></symbol>
+    <symbol id="i-al" viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></symbol>
+    <symbol id="i-ac" viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></symbol>
+    <symbol id="i-ar" viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></symbol>
+    <symbol id="i-ul" viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.2"/><circle cx="5" cy="12" r="1.2"/><circle cx="5" cy="17" r="1.2"/><path d="M9.5 7H20M9.5 12H20M9.5 17H20"/></symbol>
+    <symbol id="i-ol" viewBox="0 0 24 24"><path d="M4 5.5h1.5v4M4 9.5h3M4 14.5c0-1 .8-1.5 1.5-1.5s1.5.5 1.5 1.3c0 1.2-3 2.2-3 3.7h3M10 7H20M10 12H20M10 17H20"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24"><path d="M5 6h11M10.5 6l-3 12"/><path d="M14 14l6 6M20 14l-6 6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18.5" r="1.6"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="1"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  </defs>
+</svg>
+
+<div id="demoBar" class="demo-bar" hidden>데모 모드 — 저장은 이 브라우저에만 돼요</div>
+
+<div class="chrome" id="chrome">
+  <header class="topbar">
+    <a class="brand" href="/blog/" aria-label="학딩 블로그로 가기" title="학딩 블로그로 가기">
+      <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0F5E5E"/><path d="M12 45c8 0 10-11 20-11s12 11 20 11" stroke="#F2B544" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="12" cy="45" r="4" fill="#fff"/><path d="M32 13l12 6-12 6-12-6z" fill="#fff"/><path d="M25 22v5c4 2.5 10 2.5 14 0v-5" stroke="#fff" stroke-width="3" fill="none"/></svg>
+      <b>blog</b>
+    </a>
+    <span class="save-state" id="saveState" aria-live="polite"></span>
+    <div class="top-right">
+      <div class="split" role="group" aria-label="임시저장">
+        <button type="button" id="btnSave" class="split-main" title="임시저장 (Ctrl+S)" aria-label="임시저장">임시저장</button>
+        <button type="button" id="btnDrafts" class="split-count" title="임시저장 글 목록" aria-label="임시저장 글 목록 열기"><span id="draftCount">0</span></button>
+      </div>
+      <button type="button" id="btnPublish" class="btn-publish" aria-haspopup="dialog" aria-expanded="false" title="발행 설정 열기">발행 <svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg></button>
+      <div class="menu-wrap">
+        <button type="button" id="btnMore" class="icon-btn" aria-label="더 보기 메뉴" title="더 보기" aria-haspopup="menu" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></button>
+        <div id="moreMenu" class="pop menu" role="menu" hidden>
+          <button type="button" role="menuitem" data-act="new">새 글 쓰기</button>
+          <a role="menuitem" href="/blog/" target="_top">블로그로</a>
+          <a role="menuitem" id="lnkPreview" href="/_preview/" target="_blank" rel="noopener">미리보기 화면</a>
+          <a role="menuitem" href="/admin/" target="_top">옛 관리자(/admin)</a>
+          <button type="button" role="menuitem" data-act="logout" id="btnLogout">로그아웃</button>
+        </div>
+      </div>
+      <span class="avatar" id="avatar" title="" hidden></span>
+    </div>
+  </header>
+
+  <div class="toolbar tb-insert" id="tbInsert" role="toolbar" aria-label="넣기 도구">
+    <button type="button" class="tool" data-cmd="photo" title="사진 넣기" aria-label="사진 넣기"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg><span>사진</span></button>
+    <button type="button" class="tool" data-cmd="hr" title="구분선 넣기" aria-label="구분선 넣기"><svg class="ic" aria-hidden="true"><use href="#i-hr"/></svg><span>구분선</span></button>
+    <div class="tool-wrap">
+      <button type="button" class="tool" data-pop="quotePop" title="인용구" aria-label="인용구 종류 고르기" aria-haspopup="menu" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-quote"/></svg><span>인용구 <svg class="ic-s" aria-hidden="true"><use href="#i-down"/></svg></span></button>
+      <div class="pop menu" id="quotePop" role="menu" hidden>
+        <button type="button" role="menuitem" data-cmd="quote">인용구</button>
+        <button type="button" role="menuitem" data-cmd="note">출처와 한계 메모</button>
+        <button type="button" role="menuitem" data-cmd="note-guess">추정 메모</button>
+      </div>
+    </div>
+    <button type="button" class="tool" data-cmd="link" title="링크 넣기" aria-label="링크 넣기"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span>링크</span></button>
+    <button type="button" class="tool" data-cmd="table" title="표 넣기 (3×3)" aria-label="표 넣기"><svg class="ic" aria-hidden="true"><use href="#i-table"/></svg><span>표</span></button>
+    <button type="button" class="tool" data-cmd="check" title="체크리스트" aria-label="체크리스트"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>체크리스트</span></button>
+    <button type="button" class="tool" data-cmd="cta" title="내 자리 진단기 카드 넣기" aria-label="진단기 카드 넣기"><svg class="ic" aria-hidden="true"><use href="#i-cta"/></svg><span>진단기 카드</span></button>
+  </div>
+
+  <div class="toolbar tb-format" id="tbFormat" role="toolbar" aria-label="서식 도구">
+    <div class="tool-wrap">
+      <button type="button" class="fmt fmt-block" id="btnBlock" data-pop="blockPop" title="문단 종류" aria-label="문단 종류 고르기" aria-haspopup="menu" aria-expanded="false"><span id="blockLabel">본문</span><svg class="ic-s" aria-hidden="true"><use href="#i-down"/></svg></button>
+      <div class="pop menu" id="blockPop" role="menu" hidden>
+        <button type="button" role="menuitem" data-block="p">본문</button>
+        <button type="button" role="menuitem" data-block="h2" class="m-h2">소제목</button>
+        <button type="button" role="menuitem" data-block="h3" class="m-h3">작은 소제목</button>
+      </div>
+    </div>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" class="fmt glyph" data-exec="bold" title="굵게 (Ctrl+B)" aria-label="굵게"><b>B</b></button>
+    <button type="button" class="fmt glyph" data-exec="italic" title="기울임 (Ctrl+I)" aria-label="기울임"><i>I</i></button>
+    <button type="button" class="fmt glyph" data-exec="underline" title="밑줄 (Ctrl+U)" aria-label="밑줄"><u>U</u></button>
+    <button type="button" class="fmt glyph" data-exec="strikeThrough" title="취소선" aria-label="취소선"><s>S</s></button>
+    <div class="tool-wrap">
+      <button type="button" class="fmt" data-pop="colorPop" title="글자색" aria-label="글자색 고르기" aria-haspopup="menu" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-color"/></svg><span class="color-bar" id="colorBar"></span></button>
+      <div class="pop palette" id="colorPop" role="menu" hidden></div>
+    </div>
+    <button type="button" class="fmt" data-cmd="mark" title="형광펜" aria-label="형광펜"><svg class="ic" aria-hidden="true"><use href="#i-mark"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" class="fmt" data-align="left" title="왼쪽 정렬" aria-label="왼쪽 정렬"><svg class="ic" aria-hidden="true"><use href="#i-al"/></svg></button>
+    <button type="button" class="fmt" data-align="center" title="가운데 정렬" aria-label="가운데 정렬"><svg class="ic" aria-hidden="true"><use href="#i-ac"/></svg></button>
+    <button type="button" class="fmt" data-align="right" title="오른쪽 정렬" aria-label="오른쪽 정렬"><svg class="ic" aria-hidden="true"><use href="#i-ar"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" class="fmt" data-exec="insertUnorderedList" title="글머리 목록" aria-label="글머리 목록"><svg class="ic" aria-hidden="true"><use href="#i-ul"/></svg></button>
+    <button type="button" class="fmt" data-exec="insertOrderedList" title="번호 목록" aria-label="번호 목록"><svg class="ic" aria-hidden="true"><use href="#i-ol"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" class="fmt" data-cmd="clear" title="서식 지우기" aria-label="서식 지우기"><svg class="ic" aria-hidden="true"><use href="#i-clear"/></svg></button>
+  </div>
+</div>
+
+<div id="restoreBar" class="restore-bar" hidden role="status">
+  <span id="restoreText">이어서 쓰던 내용이 있어요 — 불러올까요?</span>
+  <button type="button" id="btnRestore" class="btn-sm primary">불러오기</button>
+  <button type="button" id="btnRestoreDrop" class="btn-sm">버리기</button>
+</div>
+
+<main class="stage" id="stage">
+  <div class="paper" id="paper">
+    <textarea id="title" class="title-in" rows="1" placeholder="제목" aria-label="제목" maxlength="200" spellcheck="false"></textarea>
+    <div id="canvas" class="canvas" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문" data-placeholder="울산 학부모에게 들려줄 이야기를 써 보세요." spellcheck="false"><p><br></p></div>
+    <button type="button" id="plusBtn" class="plus-btn" aria-label="빈 줄에 넣기" title="넣기" aria-haspopup="menu" hidden><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    <div class="pop menu plus-menu" id="plusMenu" role="menu" hidden>
+      <button type="button" role="menuitem" data-cmd="photo">사진</button>
+      <button type="button" role="menuitem" data-cmd="hr">구분선</button>
+      <button type="button" role="menuitem" data-cmd="quote">인용구</button>
+      <button type="button" role="menuitem" data-cmd="note">출처와 한계 메모</button>
+      <button type="button" role="menuitem" data-cmd="table">표</button>
+      <button type="button" role="menuitem" data-cmd="check">체크리스트</button>
+      <button type="button" role="menuitem" data-cmd="cta">진단기 카드</button>
+    </div>
+  </div>
+</main>
+
+<input type="file" id="fileIn" accept="image/*" multiple hidden>
+
+<!-- 로그인 카드 -->
+<div id="loginLayer" class="layer" hidden>
+  <section class="login-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <svg width="48" height="48" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0F5E5E"/><path d="M12 45c8 0 10-11 20-11s12 11 20 11" stroke="#F2B544" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="12" cy="45" r="4" fill="#fff"/><path d="M32 13l12 6-12 6-12-6z" fill="#fff"/><path d="M25 22v5c4 2.5 10 2.5 14 0v-5" stroke="#fff" stroke-width="3" fill="none"/></svg>
+    <h1 id="loginTitle">학딩 관리자 로그인</h1>
+    <p>블로그 글은 GitHub 저장소에 바로 저장돼요.</p>
+    <button type="button" id="btnLogin" class="btn-login">GitHub 계정으로 로그인</button>
+    <p class="login-err" id="loginErr" role="alert"></p>
+    <a class="login-back" href="/blog/" target="_top">블로그로 돌아가기</a>
+  </section>
+</div>
+
+<!-- 발행 패널 -->
+<div id="pubBackdrop" class="pub-backdrop" hidden></div>
+<section id="pubPanel" class="pub" role="dialog" aria-modal="false" aria-labelledby="pubTitle" hidden>
+  <h2 id="pubTitle" class="sr-only">발행 설정</h2>
+  <div class="pub-body">
+    <div class="pub-row">
+      <label class="pub-label" for="pubCat">카테고리</label>
+      <div class="pub-field"><select id="pubCat" class="in"></select></div>
+    </div>
+    <div class="pub-row">
+      <span class="pub-label" id="lblStatus">공개 설정</span>
+      <div class="pub-field">
+        <div class="radios" role="radiogroup" aria-labelledby="lblStatus">
+          <label class="rd"><input type="radio" name="pubStatus" value="published"><span>공개</span></label>
+          <label class="rd"><input type="radio" name="pubStatus" value="draft"><span>초안</span></label>
+        </div>
+        <p class="hint" id="statusHint"></p>
+      </div>
+    </div>
+    <div class="pub-row">
+      <span class="pub-label" id="lblHome">블로그 홈 노출</span>
+      <div class="pub-field">
+        <div class="radios" role="radiogroup" aria-labelledby="lblHome">
+          <label class="rd"><input type="radio" name="pubHome" value="none"><span>안 띄움</span></label>
+          <label class="rd"><input type="radio" name="pubHome" value="large"><span>큰 카드</span></label>
+          <label class="rd"><input type="radio" name="pubHome" value="small"><span>추천 글</span></label>
+        </div>
+      </div>
+    </div>
+    <hr class="pub-hr">
+    <div class="pub-row">
+      <label class="pub-label" for="pubSlug">글 주소</label>
+      <div class="pub-field">
+        <div class="in-group">
+          <span class="in-pre">/posts/</span>
+          <input id="pubSlug" class="in" type="text" spellcheck="false" autocomplete="off" placeholder="ulsan-middle-school-guide">
+          <button type="button" id="btnSlugAuto" class="btn-sm" title="제목으로 글 주소 만들기">자동</button>
+        </div>
+        <p class="hint" id="slugHint">영문 소문자·숫자·하이픈만 써요.</p>
+      </div>
+    </div>
+    <div class="pub-row">
+      <label class="pub-label" for="pubDesc">요약 설명</label>
+      <div class="pub-field">
+        <textarea id="pubDesc" class="in" rows="3" placeholder="검색 결과·공유 카드에 보이는 설명 (70~170자)"></textarea>
+        <div class="hint-row"><span class="hint" id="descHint">0자</span><button type="button" id="btnDescAuto" class="btn-sm" title="본문 첫 문장으로 채우기">자동</button></div>
+      </div>
+    </div>
+    <hr class="pub-hr">
+    <div class="pub-row">
+      <label class="pub-label" for="tagIn">태그 편집</label>
+      <div class="pub-field">
+        <div class="tag-box" id="tagBox">
+          <input id="tagIn" type="text" placeholder="#태그 입력 (최대 10개)" autocomplete="off">
+        </div>
+      </div>
+    </div>
+    <hr class="pub-hr">
+    <div class="pub-row">
+      <span class="pub-label" id="lblWhen">발행 시간</span>
+      <div class="pub-field">
+        <div class="radios" role="radiogroup" aria-labelledby="lblWhen">
+          <label class="rd"><input type="radio" name="pubWhen" value="now" checked><span>현재</span></label>
+          <label class="rd"><input type="radio" name="pubWhen" value="later"><span>예약</span></label>
+          <input type="date" id="pubDate" class="in in-date" aria-label="예약 날짜" hidden>
+        </div>
+        <p class="hint" id="whenHint"></p>
+      </div>
+    </div>
+    <p class="pub-err" id="pubErr" role="alert"></p>
+  </div>
+  <div class="pub-foot">
+    <button type="button" id="btnPubClose" class="btn-sm" aria-label="발행 설정 닫기">닫기</button>
+    <button type="button" id="btnPubGo" class="btn-go"><svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg> 발행</button>
+  </div>
+</section>
+
+<!-- 임시저장 글 모달 -->
+<div id="draftsLayer" class="layer" hidden>
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="draftsTitle">
+    <button type="button" class="modal-x" id="btnDraftsClose" aria-label="닫기" title="닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <h2 id="draftsTitle">임시저장 글</h2>
+    <div class="modal-sub">
+      <span>총 <em id="draftsTotal">0</em>개</span>
+      <button type="button" class="btn-sm" id="btnDraftsRefresh" title="목록 새로 받기">새로고침</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" class="tab" data-tab="draft" aria-selected="true">임시저장</button>
+      <button type="button" role="tab" class="tab" data-tab="published" aria-selected="false">공개 글</button>
+      <button type="button" role="tab" class="tab" data-tab="local" aria-selected="false" id="tabLocal" hidden>이 기기 보관</button>
+    </div>
+    <ul class="post-list" id="postList" role="list"></ul>
+  </section>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/turndown@7.2.0/dist/turndown.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
+<script src="md.js"></script>
+<script src="store.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
