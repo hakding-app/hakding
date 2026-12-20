@@ -1,8 +1,8 @@
 ---
 title: 울산 중학교 배정 북구 ② 진장·염포는 초4까지 빠듯, 학교군 네 곳의 자리와 밀렸을 때 거리
 slug: ulsan-middle-school-assignment-bukgu
-status: draft
-date: 2026-12-22
+status: published
+date: 2026-12-20
 updated: ''
 category: middle-school
 home: none
