@@ -1,8 +1,8 @@
 ---
 title: 울산 중학교 배정 중구 ③ 복산·병영은 2년 연속 빠듯, '2단계면 집 근처' 오해와 학교군별 거리 (태화 포함)
 slug: ulsan-middle-school-assignment-junggu
-status: draft
-date: 2026-12-29
+status: published
+date: 2026-12-21
 updated: ''
 category: middle-school
 home: none
