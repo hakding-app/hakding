@@ -1,8 +1,8 @@
 ---
 title: 울산 중학교 배정 동구 ④ 내년 자리는 여유, 대신 밀리면 5.6km (학교군 하나라서 생기는 일과 아파트별 거리)
 slug: ulsan-middle-school-assignment-donggu
-status: draft
-date: 2027-01-05
+status: published
+date: 2026-12-22
 updated: ''
 category: middle-school
 home: none
