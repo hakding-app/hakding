@@ -1,8 +1,8 @@
 ---
 title: 울산 고등학교 선택, 2027부터 중1 성적도 들어가요 (바뀐 일반고 배정 규칙과 중1·중2가 지금 알 것)
 slug: ulsan-high-school-choice-checklist
-status: draft
-date: 2027-01-06
+status: published
+date: 2026-12-23
 updated: ''
 category: high-school
 home: none
