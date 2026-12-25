@@ -1480,12 +1480,12 @@ function mtResultHtml() {
 /* 결과 지도·경로: map_route.js (window.HakMap) — 결과 화면을 열 때만 불러옴 */
 function mountMtMap() {
   const m = mtState(), p = S.profile || {};
-  const ctx = { apt: p.apt || "", dong: m.dong || p.dong || "", academies: (S.ui.mtTop || []).map((x, i) => ({ id: x.a.id, rank: i + 1, name: x.a.name, dong: x.a.dong || "", address: x.a.address || "" })) };
+  const ctx = { apt: p.apt || "", aptDong: p.dong || "", dong: m.dong || p.dong || "", academies: (S.ui.mtTop || []).map((x, i) => ({ id: x.a.id, rank: i + 1, name: x.a.name, dong: x.a.dong || "", address: x.a.address || "" })) };
   if (window.HakMap) return window.HakMap.mount($("#mtMap"), ctx, m);
   if (S.ui.hmLoad) return;
   S.ui.hmLoad = "loading";
   const s = document.createElement("script");
-  s.src = "map_route.js?v=20261225";
+  s.src = "map_route.js?v=20261225b";
   s.onload = () => { S.ui.hmLoad = "ok"; if ($("#mtMap")) mountMtMap(); };
   s.onerror = () => { S.ui.hmLoad = ""; s.remove(); const el = $("#mtMap"); if (el) el.innerHTML = `<h2>지도로 보기</h2><p class="small muted">지도를 불러오지 못했어요. 새로고침하면 다시 시도해요.</p>`; };
   document.head.appendChild(s);

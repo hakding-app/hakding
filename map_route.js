@@ -1,6 +1,7 @@
 /* 학딩 맞춤 학원 지도·경로 — index.html 맞춤 학원 결과 화면에서만 불러옴 (window.HakMap.mount)
    지도: 카카오맵 키가 코드에 없어 Leaflet 1.9.4 + OpenStreetMap 타일 (채도를 낮춰 마커·경로가 잘 보이게)
-   위치: Nominatim(학원 주소·아파트 이름) · 주변 중·고등학교: Overpass · 자차 경로: OSRM 공개 서버
+   위치: 아파트는 apt_coords.js(단지 좌표표, 같이 불러옴)에서 먼저 찾고, 없을 때와 학원 주소는 Nominatim
+   주변 중·고등학교: Overpass · 자차 경로: OSRM 공개 서버
    대중교통: 무료 실시간 API가 없어 직선거리로 어림한 추정치 (화면에 '추정치' 표기)
    좌표·경로는 이 브라우저 localStorage에 캐시해서 같은 곳을 다시 묻지 않음. 서버에는 저장하지 않음 */
 (function () {
@@ -39,6 +40,24 @@
       s.onload = () => ok(window.L); s.onerror = () => { lfP = null; s.remove(); no(new Error("leaflet")); };
       document.head.appendChild(s);
     }));
+  }
+  let aptP = null;
+  function loadAptCoords() {                         // 실패해도 null로 끝냄 (그때는 Nominatim으로)
+    if (window.HAK_APT) return Promise.resolve(window.HAK_APT);
+    return aptP || (aptP = new Promise((ok) => {
+      const s = document.createElement("script"); s.src = "apt_coords.js?v=20261225";
+      s.onload = () => ok(window.HAK_APT || null); s.onerror = () => { aptP = null; s.remove(); ok(null); };
+      document.head.appendChild(s);
+    }));
+  }
+  // 열쇠 규칙은 build_apt_coords.py 의 norm()|dong() 과 같아야 함
+  const aptName = (s) => String(s || "").replace(/\([^)]*\)|\s/g, "").replace(/아파트$/, "").toLowerCase();
+  function aptLookup(T, name, dong) {                // 이름+동으로 찾고, 동이 안 맞으면 이름이 하나뿐일 때만
+    if (!T || !name) return null;
+    const n = aptName(name), hit = T[n + "|" + String(dong || "").trim()];
+    if (hit) return hit;
+    const ks = Object.keys(T).filter((k) => k.slice(0, k.indexOf("|")) === n);
+    return ks.length === 1 ? T[ks[0]] : null;
   }
   async function getJSON(url, opt, ms) {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || 9000);
@@ -165,7 +184,7 @@
       <div class="hm-box"><div class="hm-map" aria-label="우리 아파트와 주변 학교·추천 학원 지도"></div><div class="hm-panel"><h3>경로를 준비하고 있어요</h3></div></div>
       <div class="hm-pick">${acs.map((a) => `<button type="button" data-hm="${esc(a.id)}"><i style="background:${a.c}"></i><span>${a.rank}순위 ${esc(a.name)}</span></button>`).join("")}</div>
       <div class="hm-legend"><span><i style="background:${C_HOME}"></i>우리 아파트</span><span><i style="background:#8DA0B3"></i>주변 중·고등학교</span><span><i class="ln" style="background:${C_CAR}"></i>자차</span><span><i class="ln" style="background:${C_BUS}"></i>대중교통(추정치)</span></div>
-      <p class="xs muted">위치·경로는 OpenStreetMap 공개 자료로 찾아요. 아파트 이름은 저장하지 않고, 찾은 좌표만 이 브라우저에 기억해요. 자차 시간은 도심 평균 속도로 어림했고(하원 시간대 정체 미반영), 대중교통은 실시간 정보가 아닌 어림값이에요.</p>`;
+      <p class="xs muted">우리 아파트 위치는 공동주택 단지 공개 자료로 만든 좌표표에서 찾아요. 학원 위치·경로는 OpenStreetMap 공개 자료로 찾고, 찾은 좌표는 이 브라우저에만 기억해요. 자차 시간은 도심 평균 속도로 어림했고(하원 시간대 정체 미반영), 대중교통은 실시간 정보가 아닌 어림값이에요.</p>`;
     const $ = (s) => el.querySelector(s), status = (t) => { const s = $(".hm-st"); if (s) s.textContent = t; };
     const panel = $(".hm-panel");
 
@@ -192,7 +211,9 @@
 
     // 1) 우리 아파트 (없으면 동네 중심, 그것도 없으면 울산 시내)
     let home = null, homeKind = "";
-    if (ctx.apt) { home = await geocode([`울산 ${ctx.dong || ""} ${ctx.apt}`.replace(/\s+/g, " "), `울산 ${ctx.apt}`, /아파트$/.test(ctx.apt) ? "" : `울산 ${ctx.apt} 아파트`]); if (home) homeKind = "apt"; }
+    if (ctx.apt) home = aptLookup(await loadAptCoords(), ctx.apt, ctx.aptDong);
+    if (home) homeKind = "apt";
+    else if (ctx.apt) { home = await geocode([`울산 ${ctx.dong || ""} ${ctx.apt}`.replace(/\s+/g, " "), `울산 ${ctx.apt}`, /아파트$/.test(ctx.apt) ? "" : `울산 ${ctx.apt} 아파트`]); if (home) homeKind = "apt"; }
     if (!home && ctx.dong) { home = await geocode([`울산 ${ctx.dong}`]); if (home) homeKind = "dong"; }
     if (!alive()) return;
     if (home) {
