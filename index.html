@@ -869,6 +869,7 @@ function renderApp() {
 function afterRender() {
   if ($("#t3")) startT3();
   if ($('[data-form="post"]')) initEditors();
+  if ($("#mtMap")) mountMtMap();
   const q = $("#acadSearch"); if (q && S.ui.focusSearch) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); S.ui.focusSearch = false; }
 }
 
@@ -1446,10 +1447,16 @@ function mtRank() {
     const why = [tg.length ? `${m.grade} 대상` : "", near === 1 ? "같은 동네" : near ? "우리 동네로 차량" : "", hasShuttle(a) ? "셔틀 운행" : "", rideSet.has(a.id) ? "라이딩 품앗이 있음" : "", r ? `후기 ${r.c}개` : ""].filter(Boolean);
     out.push({ a, score, r, why });
   });
-  return out.sort((x, y) => y.score - x.score).slice(0, 3);
+  // 같은 학원이 두 번 들어온 경우(같은 ID, 또는 이름+주소가 같음) 점수 높은 쪽 하나만
+  const seen = new Set(), bare = (s) => String(s || "").replace(/\([^)]*\)|\s/g, "").toLowerCase();
+  return out.sort((x, y) => y.score - x.score).filter(({ a }) => {
+    const k = bare(a.name) + "|" + (bare(a.address) || normSchool(a.dong));
+    if (seen.has("i:" + a.id) || seen.has(k)) return false;
+    seen.add("i:" + a.id); seen.add(k); return true;
+  }).slice(0, 3);
 }
 function mtResultHtml() {
-  const m = mtState(), top = mtRank(), goalL = { base: "기초 다지기", care: "내신·밀착 관리", adv: "심화·선행" }[m.goal];
+  const m = mtState(), top = (S.ui.mtTop = mtRank()), goalL = { base: "기초 다지기", care: "내신·밀착 관리", adv: "심화·선행" }[m.goal];
   const head = `<section class="col" style="gap:4px;padding:0 2px"><div class="zzan">🎉 짠!</div><p class="small muted" style="text-align:center">${esc(m.grade)} · ${esc(m.subj)} · ${esc(goalL)}${m.dong ? " · " + esc(m.dong) : ""}</p></section>`;
   if (!top.length) return head + `<section class="card"><div class="empty">조건에 맞는 학원을 아직 찾지 못했어요.<br>조건을 바꾸거나, 아는 학원의 대상 학년·셔틀 정보를 채워 주세요.</div><button class="btn block" data-act="mtReset">다시 찾기</button></section>`;
   const [w, ...rest] = top;
@@ -1465,8 +1472,23 @@ function mtResultHtml() {
       <div class="grid2"><button class="btn" data-act="nav" data-v="academy" data-p="${esc(w.a.id)}">자세히 보기</button>${isStaff() ? "" : `<button class="btn ghost" data-act="writeReview" data-id="${esc(w.a.id)}">평가하기</button>`}</div>
     </section>
     ${rest.length ? `<section class="card"><h2>2~3순위</h2>${rest.map((x, i) => `<button class="t3-item" data-act="nav" data-v="academy" data-p="${esc(x.a.id)}"><span class="rk">${i + 2}</span><span class="grow col" style="gap:0"><b class="ellipsis">${esc(x.a.name)}</b>${stars(x)}<span class="xs muted">${esc(x.why.join(" · "))}</span></span></button>`).join("")}</section>` : ""}
+    <section class="card col hm-card" id="mtMap"><h2>지도로 보기</h2><p class="small muted">지도를 불러오는 중…</p></section>
     <p class="xs muted" style="padding:0 2px">학년 일치 · 거리(동네·차량) · 학부모 별점과 목표에 맞는 항목 점수 · 후기 수를 합산했어요. 후기와 학원 정보가 쌓일수록 정확해져요.</p>
     <button class="btn ghost block" data-act="mtReset">다시 찾기</button>`;
+}
+
+/* 결과 지도·경로: map_route.js (window.HakMap) — 결과 화면을 열 때만 불러옴 */
+function mountMtMap() {
+  const m = mtState(), p = S.profile || {};
+  const ctx = { apt: p.apt || "", dong: m.dong || p.dong || "", academies: (S.ui.mtTop || []).map((x, i) => ({ id: x.a.id, rank: i + 1, name: x.a.name, dong: x.a.dong || "", address: x.a.address || "" })) };
+  if (window.HakMap) return window.HakMap.mount($("#mtMap"), ctx, m);
+  if (S.ui.hmLoad) return;
+  S.ui.hmLoad = "loading";
+  const s = document.createElement("script");
+  s.src = "map_route.js?v=20261225";
+  s.onload = () => { S.ui.hmLoad = "ok"; if ($("#mtMap")) mountMtMap(); };
+  s.onerror = () => { S.ui.hmLoad = ""; s.remove(); const el = $("#mtMap"); if (el) el.innerHTML = `<h2>지도로 보기</h2><p class="small muted">지도를 불러오지 못했어요. 새로고침하면 다시 시도해요.</p>`; };
+  document.head.appendChild(s);
 }
 
 /* ---------- 라이딩 ---------- */
