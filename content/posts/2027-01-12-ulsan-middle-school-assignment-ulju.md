@@ -1,8 +1,8 @@
 ---
 title: 울산 중학교 배정 울주군 ⑤ 우리 동네는 추첨 대상일까? 언양은 내년이 고비 (중학구 구분과 학교군별 거리)
 slug: ulsan-middle-school-assignment-ulju
-status: draft
-date: 2027-01-12
+status: published
+date: 2026-12-25
 updated: ''
 category: middle-school
 home: none
