@@ -1,8 +1,8 @@
 ---
 title: 울산 중학교 재배정, 먼 학교에 배정됐을 때 1월 27~29일 사흘 안에 되는 것과 안 되는 것
 slug: ulsan-middle-school-reassignment-transfer
-status: draft
-date: 2027-01-15
+status: published
+date: 2026-12-30
 updated: ''
 category: middle-school
 home: none
